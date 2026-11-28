@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -9,14 +9,49 @@ const read = (p) => readFileSync(join(pub, p), 'utf8');
 
 const version = /VERSION\s*=\s*'([^']+)'/.exec(read('js/core/version.js'))[1];
 
-test('버전: version.js, index.html, sw.js 캐시명, ?v= 쿼리가 모두 같다', () => {
+function walk(dir) {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+const jsFiles = walk(join(pub, 'js')).filter((p) => p.endsWith('.js'));
+
+test('버전: version.js, index.html, sw.js 캐시명, package.json, ?v= 쿼리가 모두 같다', () => {
   const html = read('index.html');
   const sw = read('sw.js');
-  const main = read('js/main.js');
   assert.match(html, new RegExp(`id="version-label"[^>]*>v${version}<`));
   assert.ok(sw.includes(`'dino-hunter-v${version}'`), 'sw.js 캐시명');
-  for (const m of [...html.matchAll(/\?v=([\d.]+)/g), ...main.matchAll(/\?v=([\d.]+)/g)]) {
-    assert.equal(m[1], version, '?v= 쿼리');
+  const pkg = JSON.parse(readFileSync(join(pub, '..', 'package.json'), 'utf8'));
+  assert.equal(pkg.version, version, 'package.json');
+  const sources = [html, read('css/style.css'), ...jsFiles.map((f) => readFileSync(f, 'utf8'))];
+  let count = 0;
+  for (const s of sources) {
+    for (const m of s.matchAll(/\?v=([\d.]+)/g)) {
+      assert.equal(m[1], version, '?v= 쿼리');
+      count++;
+    }
+  }
+  assert.ok(count > 0);
+});
+
+test('모듈: 상대 경로 import는 모두 ?v= 쿼리를 가진다(모듈이 중복 로드되지 않게)', () => {
+  for (const f of jsFiles) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/from\s+'(\.[^']+)'/g)) {
+      assert.match(m[1], /\?v=/, `${f}: ${m[1]}`);
+    }
+  }
+});
+
+test('logic/: DOM·Canvas를 쓰지 않고 config.js만 import한다', () => {
+  const dir = join(pub, 'js', 'logic');
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
+    const src = readFileSync(join(dir, f), 'utf8').replace(/\/\/.*$/gm, '');
+    assert.doesNotMatch(src, /\b(document|window|navigator|canvas|localStorage)\b/i, f);
+    for (const m of src.matchAll(/from\s+'([^']+)'/g)) {
+      assert.match(m[1], /^(\.\.\/config\.js|\.\/[a-z]+\.js)(\?v=[\d.]+)?$/, `${f}: ${m[1]}`);
+    }
   }
 });
 
@@ -44,6 +79,11 @@ test('sw.js: precache 목록의 파일이 모두 존재한다', () => {
     assert.ok(f.startsWith('./'), `상대경로: ${f}`);
     if (f === './') continue;
     assert.ok(existsSync(join(pub, f)), `없는 파일: ${f}`);
+  }
+  // 반대 방향: public/js의 모든 JS 파일이 목록에 있어야 한다
+  for (const abs of jsFiles) {
+    const rel = './' + abs.slice(pub.length + 1).replaceAll('\\', '/');
+    assert.ok(files.includes(rel), `precache 누락: ${rel}`);
   }
 });
 
