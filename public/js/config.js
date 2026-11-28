@@ -6,7 +6,9 @@ export const CONFIG = {
   step: 1 / 60, // 고정 타임스텝
   maxFrameDt: 0.1, // 탭 전환 등으로 큰 dt가 들어오면 이 값으로 자른다
   topbarH: 32, // 상단바 높이(px). 캔버스 크기 계산에서 뺀다
-  groundY: 220, // 임시 바닥 높이(타일맵 도입 전까지 사용)
+  camera: {
+    deadZoneW: 80, // 화면 가운데 이 폭 안에서는 카메라가 움직이지 않는다
+  },
   player: {
     w: 12,
     h: 20,

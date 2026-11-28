@@ -1,12 +1,13 @@
 // 플레이어 이동·점프 로직. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.1';
+import { CONFIG } from '../config.js?v=0.1.2';
+import { moveAndCollide } from './collision.js?v=0.1.2';
 
 const P = CONFIG.player;
 
-export function createPlayer(x = 60, groundY = CONFIG.groundY) {
+export function createPlayer(x = 0, y = 0) {
   return {
     x,
-    y: groundY - P.h,
+    y,
     w: P.w,
     h: P.h,
     vx: 0,
@@ -26,8 +27,8 @@ function approach(v, target, delta) {
   return v;
 }
 
-// input: { left, right, jump } 현재 눌림 상태. dt: 초. groundY: 임시 바닥(발바닥 y)
-export function updatePlayer(p, input, dt, groundY = CONFIG.groundY) {
+// input: { left, right, jump } 현재 눌림 상태. dt: 초. level: parseLevel 결과
+export function updatePlayer(p, input, dt, level) {
   const jumpPressed = input.jump && !p.jumpHeld;
   p.jumpHeld = !!input.jump;
 
@@ -58,26 +59,8 @@ export function updatePlayer(p, input, dt, groundY = CONFIG.groundY) {
     p.jumpCut = true;
   }
 
-  // 중력과 이동
+  // 중력과 이동(축별 분리 충돌)
   p.vy = Math.min(p.vy + P.gravity * dt, P.maxFall);
-  p.x += p.vx * dt;
-  p.y += p.vy * dt;
-
-  // 화면 가장자리(타일맵 도입 전 임시 벽)
-  if (p.x < 0) {
-    p.x = 0;
-    p.vx = 0;
-  } else if (p.x + p.w > CONFIG.view.w) {
-    p.x = CONFIG.view.w - p.w;
-    p.vx = 0;
-  }
-
-  // 임시 바닥
-  if (p.y + p.h >= groundY) {
-    p.y = groundY - p.h;
-    p.vy = 0;
-    p.onGround = true;
-  } else {
-    p.onGround = false;
-  }
+  const hit = moveAndCollide(p, level, dt);
+  p.onGround = hit.onGround;
 }
