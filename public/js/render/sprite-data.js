@@ -408,26 +408,27 @@ const REX_TAIL_SWEEP = [
   '.kkkkkkkkkkkkkkk',
 ];
 const REX_ARM = ['kkk', 'ktkk', '.ktwk', '..kk'];
+// 다리 윗부분은 몸통 맨 아랫줄(프레임 열 19~32) 안에서 시작해야 몸과 붙어 보인다. 발톱(w)은 앞(오른쪽)을 향한다.
 const REX_LEGS = {
   stand: [
-    '.....kttttk.......kttttk',
-    '.....kttTtk.......kttTtk',
-    '....kttttk.......kttttk',
-    '....kttttk.......kttttk',
-    '....kTttk........kTttk',
-    '...kttttk.......kttttk',
-    '..kwwttkk......kwwttkk',
-    '..kkkkkk.......kkkkkk',
+    '.....kttttk..kttttk',
+    '.....kttTtk..kttTtk',
+    '.....kttttk..kttttk',
+    '......kttk....kttk',
+    '......kTtk....kTtk',
+    '......kttk....kttk',
+    '.....kttttwk.kttttwk',
+    '.....kkkkkkk.kkkkkkk',
   ],
   step: [
-    '......kttttk....kttttk',
-    '.....kttTtk.....kttTtk',
-    '....kttttk.......kttttk',
-    '...kttttk.........kttttk',
-    '..kTttk............kTttk',
-    '.kttttk............kttttk',
-    'kwwttkk............kwwttkk',
-    'kkkkkk.............kkkkkk',
+    '.....kttttk..kttttk',
+    '....kttTtk....kttTtk',
+    '...kttttk......kttttk',
+    '..kttk..........kttk',
+    '.kTtk...........kTtk',
+    '.kttk...........kttk',
+    'kttttwk.........kttttwk',
+    'kkkkkkk.........kkkkkkk',
   ],
 };
 

@@ -1,7 +1,7 @@
 // 적과 파티클을 그린다(월드 좌표). 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.8';
-import { drawSprite } from './sprites.js?v=0.1.8';
-import { walkerFrame, pterodactylFrame, itemFrame, rockFrame } from './animation.js?v=0.1.8';
+import { CONFIG } from '../config.js?v=0.1.10';
+import { drawSprite } from './sprites.js?v=0.1.10';
+import { walkerFrame, pterodactylFrame, itemFrame, rockFrame } from './animation.js?v=0.1.10';
 
 export function drawEnemies(ctx, enemies) {
   for (const e of enemies) {

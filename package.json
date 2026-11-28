@@ -1,6 +1,6 @@
 {
   "name": "dino-hunter",
-  "version": "0.1.8",
+  "version": "0.1.10",
   "description": "공룡 사냥꾼: 원시인 횡스크롤 플랫폼 액션 PWA 게임",
   "type": "module",
   "private": true,

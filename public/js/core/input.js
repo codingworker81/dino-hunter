@@ -2,10 +2,15 @@
 const KEY_MAP = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
   Space: 'jump',
   KeyZ: 'attack',
+  Enter: 'confirm',
+  NumpadEnter: 'confirm',
 };
-const ACTIONS = ['left', 'right', 'jump', 'attack'];
+const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'confirm'];
+const PAUSE_KEYS = new Set(['KeyP', 'Escape']);
 
 export function isTouchDevice() {
   return (
@@ -15,9 +20,10 @@ export function isTouchDevice() {
   );
 }
 
-// padRoot: [data-action] 버튼을 가진 요소, pauseButton: 일시정지 버튼
-export function createInput({ padRoot, pauseButton }) {
-  const state = { left: false, right: false, jump: false, attack: false };
+// padRoot: [data-action] 버튼을 가진 요소, pauseButton: 일시정지 버튼, tapTarget: 메뉴를 누를 수 있는 요소(캔버스)
+export function createInput({ padRoot, pauseButton, tapTarget }) {
+  const state = Object.fromEntries(ACTIONS.map((a) => [a, false]));
+  const taps = []; // 누른 화면 좌표 { clientX, clientY }
   const keys = Object.fromEntries(ACTIONS.map((a) => [a, false]));
   const touches = Object.fromEntries(ACTIONS.map((a) => [a, new Set()])); // 액션별로 누르고 있는 pointerId
   let pausePressed = false;
@@ -35,7 +41,7 @@ export function createInput({ padRoot, pauseButton }) {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyP') {
+    if (PAUSE_KEYS.has(e.code)) {
       if (!e.repeat) pausePressed = true;
       return;
     }
@@ -84,8 +90,19 @@ export function createInput({ padRoot, pauseButton }) {
     });
   }
 
+  if (tapTarget) {
+    tapTarget.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      taps.push({ clientX: e.clientX, clientY: e.clientY });
+    });
+  }
+
   return {
     state,
+    // 지난번 이후 캔버스를 누른 좌표 목록을 돌려주고 비운다
+    takeTaps() {
+      return taps.splice(0, taps.length);
+    },
     // 일시정지가 눌렸으면 true를 한 번만 돌려준다
     takePause() {
       const p = pausePressed;

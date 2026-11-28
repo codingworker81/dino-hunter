@@ -7,8 +7,8 @@
 //
 // 패턴마다 예고 동작(…Warn)이 telegraph(0.5초)만큼 있다. 2페이즈(체력 50% 이하)에서는
 // 돌진·낙석 속도와 대기 시간이 speedMul(1.3배)만큼 빨라지고, 예고 시간은 그대로다.
-import { CONFIG } from '../config.js?v=0.1.8';
-import { moveAndCollide } from './collision.js?v=0.1.8';
+import { CONFIG } from '../config.js?v=0.1.10';
+import { moveAndCollide } from './collision.js?v=0.1.10';
 
 const B = CONFIG.boss;
 export const PATTERNS = ['charge', 'tail', 'roar'];
@@ -64,7 +64,8 @@ function spawnRocks(b, player) {
   }
 }
 
-// 반환: 이번 프레임에 일어난 일 목록('land' 착지, 'wall' 돌진이 벽에 부딪힘, 'rock' 돌이 땅에 닿음, 'dead' 연출 끝)
+// 반환: 이번 프레임에 일어난 일 목록('land' 착지, 'wall' 돌진이 벽에 부딪힘, 'roar' 포효·낙석 시작,
+//       'rock' 돌이 땅에 닿음, 'dead' 연출 끝)
 export function updateBoss(b, dt, level, player) {
   const events = [];
   if (!b.alive) return events;
@@ -114,6 +115,7 @@ export function updateBoss(b, dt, level, player) {
         else if (p === 'tail') enter(b, 'tail', B.tailTime);
         else {
           spawnRocks(b, player);
+          events.push('roar');
           enter(b, 'roar', B.roarTime);
         }
       }
