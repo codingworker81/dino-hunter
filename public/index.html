@@ -12,17 +12,34 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=0.1.0">
+  <link rel="stylesheet" href="./css/style.css?v=0.1.1">
 </head>
 <body>
-  <main>
-    <h1>공룡 사냥꾼</h1>
-    <p>Dino Hunter <span id="version-label" class="version">v0.1.0</span></p>
+  <header id="topbar">
+    <span class="title">공룡 사냥꾼</span>
+    <span id="version-label" class="version">v0.1.1</span>
     <button id="install-btn" type="button" hidden>앱으로 설치</button>
-    <p id="ios-hint" hidden>iPhone/iPad: 공유 버튼 → "홈 화면에 추가"를 눌러 설치하세요.</p>
-  </main>
+    <span id="ios-hint" hidden>공유 → "홈 화면에 추가"로 설치</span>
+  </header>
+
+  <canvas id="game" width="480" height="270"></canvas>
+
+  <div id="touch-ui">
+    <button id="pause-btn" type="button" aria-label="일시정지">II</button>
+    <div id="pad">
+      <div class="pad-group pad-left">
+        <button type="button" data-action="left" aria-label="왼쪽">◀</button>
+        <button type="button" data-action="right" aria-label="오른쪽">▶</button>
+      </div>
+      <div class="pad-group pad-right">
+        <button type="button" data-action="attack" aria-label="공격">공격</button>
+        <button type="button" data-action="jump" aria-label="점프">점프</button>
+      </div>
+    </div>
+  </div>
+
   <div id="rotate-hint">가로로 돌려주세요</div>
   <div id="update-toast" hidden>새 버전을 적용하는 중...</div>
-  <script type="module" src="./js/main.js?v=0.1.0"></script>
+  <script type="module" src="./js/main.js?v=0.1.1"></script>
 </body>
 </html>

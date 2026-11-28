@@ -1,65 +1,48 @@
-import { VERSION } from './core/version.js?v=0.1.0';
+import { VERSION } from './core/version.js?v=0.1.1';
+import { CONFIG } from './config.js?v=0.1.1';
+import { setupPwa } from './core/pwa.js?v=0.1.1';
+import { createLoop } from './core/loop.js?v=0.1.1';
+import { createInput, isTouchDevice } from './core/input.js?v=0.1.1';
+import { layoutCanvas } from './core/screen.js?v=0.1.1';
+import { createPlayer, updatePlayer } from './logic/player.js?v=0.1.1';
+import { drawBackground, drawPlayer, drawHud } from './render/draw.js?v=0.1.1';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
+setupPwa();
 
-// ---- 설치 안내 ----
-const installBtn = document.getElementById('install-btn');
-const iosHint = document.getElementById('ios-hint');
-const isStandalone =
-  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const touch = isTouchDevice();
+document.body.classList.toggle('touch', touch);
+document.documentElement.style.setProperty('--topbar-h', CONFIG.topbarH + 'px');
 
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  installBtn.hidden = false;
+let view = layoutCanvas(canvas);
+const relayout = () => {
+  view = layoutCanvas(canvas);
+};
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', () => setTimeout(relayout, 100));
+
+const input = createInput({
+  padRoot: document.getElementById('pad'),
+  pauseButton: document.getElementById('pause-btn'),
 });
-installBtn.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  installBtn.hidden = true;
-});
-window.addEventListener('appinstalled', () => {
-  installBtn.hidden = true;
-});
-if (isIOS && !isStandalone) iosHint.hidden = false;
 
-// ---- 서비스워커 등록과 업데이트 ----
-if ('serviceWorker' in navigator) {
-  // 첫 설치 때의 controllerchange로는 리로드하지 않는다.
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
+const player = createPlayer();
+let paused = false;
 
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloaded) return;
-    reloaded = true;
-    document.getElementById('update-toast').hidden = false;
-    location.reload();
-  });
-
-  navigator.serviceWorker
-    .register('./sw.js')
-    .then((reg) => {
-      const activate = (worker) => worker && worker.postMessage({ type: 'SKIP_WAITING' });
-
-      // 이미 대기 중인 새 SW
-      if (reg.waiting && navigator.serviceWorker.controller) activate(reg.waiting);
-
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) activate(nw);
-        });
-      });
-
-      // 앱으로 돌아올 때마다 업데이트 확인
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') reg.update().catch(() => {});
-      });
-    })
-    .catch((err) => console.warn('SW 등록 실패', err));
+function update(dt) {
+  if (input.takePause()) paused = !paused;
+  if (paused) return;
+  updatePlayer(player, input.state, dt);
 }
+
+function render() {
+  ctx.setTransform(view.kx, 0, 0, view.ky, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  drawBackground(ctx);
+  drawPlayer(ctx, player);
+  drawHud(ctx, { paused, touch });
+}
+
+createLoop({ update, render }).start();

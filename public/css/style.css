@@ -1,13 +1,16 @@
 * { box-sizing: border-box; }
 
+:root { --topbar-h: 32px; }
+
 html, body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
   background: #3b2a1a;
   color: #f3e6c8;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* 더블탭 확대, 길게 누르기 선택, 당겨서 새로고침 방지 */
-  touch-action: manipulation;
+  touch-action: none;
   overscroll-behavior: none;
   -webkit-user-select: none;
   user-select: none;
@@ -15,42 +18,85 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
+/* 상단바: 높이는 --topbar-h(config.js의 topbarH)와 같다 */
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-h);
   display: flex;
   align-items: center;
-  justify-content: center;
-  /* 안전 영역(노치, 홈 인디케이터) 여백 */
-  padding:
-    env(safe-area-inset-top)
-    env(safe-area-inset-right)
-    env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  gap: 10px;
+  padding: 0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
 }
-
-main { text-align: center; padding: 16px; }
-h1 { margin: 0 0 8px; font-size: 28px; }
-p { margin: 6px 0; }
-.version { opacity: 0.7; font-size: 14px; }
-
-button {
-  margin-top: 12px;
-  padding: 10px 20px;
-  font-size: 16px;
+#topbar .title { font-weight: 700; }
+.version { opacity: 0.7; font-size: 12px; }
+#ios-hint { font-size: 12px; opacity: 0.85; }
+#topbar button {
+  padding: 2px 10px;
+  font-size: 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #8bc34a;
   color: #1d1409;
-  touch-action: manipulation;
+}
+
+/* 캔버스 크기와 위치는 JS(layoutCanvas)가 정한다 */
+#game {
+  position: fixed;
+  background: #000;
+  image-rendering: pixelated;
+}
+
+/* 터치 UI: 터치 기기에서만 보이고 캔버스 위에 겹친다 */
+#touch-ui { display: none; }
+body.touch #touch-ui { display: block; }
+
+#touch-ui button {
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 16px;
+  touch-action: none;
+}
+#pause-btn {
+  position: fixed;
+  top: calc(var(--topbar-h) + 6px);
+  right: calc(10px + env(safe-area-inset-right));
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  opacity: 0.6;
+}
+#pad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding:
+    0
+    calc(14px + env(safe-area-inset-right))
+    calc(14px + env(safe-area-inset-bottom))
+    calc(14px + env(safe-area-inset-left));
+  pointer-events: none;
+  opacity: 0.7;
+}
+.pad-group { display: flex; gap: 12px; pointer-events: none; }
+.pad-group button {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  pointer-events: auto;
 }
 
 [hidden] { display: none !important; }
-
-#ios-hint {
-  max-width: 320px;
-  margin: 12px auto 0;
-  font-size: 14px;
-  opacity: 0.85;
-}
 
 #update-toast {
   position: fixed;
@@ -61,6 +107,7 @@ button {
   border-radius: 8px;
   background: #000a;
   font-size: 14px;
+  z-index: 20;
 }
 
 /* 세로 화면이면 회전 안내 */
