@@ -1,11 +1,11 @@
 // 한 스테이지의 진행: 플레이어, 적, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
 // DOM과 Canvas를 쓰지 않는다.
-import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.4';
-import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.4';
-import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.4';
-import { createScore, addScore, killScore } from './score.js?v=0.1.4';
-import { aabbOverlap } from './collision.js?v=0.1.4';
-import { CONFIG } from '../config.js?v=0.1.4';
+import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.5';
+import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.5';
+import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.5';
+import { createScore, addScore, killScore } from './score.js?v=0.1.5';
+import { aabbOverlap } from './collision.js?v=0.1.5';
+import { CONFIG } from '../config.js?v=0.1.5';
 
 const T = CONFIG.tile;
 const H = CONFIG.health;

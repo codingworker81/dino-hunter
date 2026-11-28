@@ -1,5 +1,5 @@
 // 3단 패럴랙스 배경(하늘, 먼 산, 나무)을 도형으로 그린다. 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.4';
+import { CONFIG } from '../config.js?v=0.1.5';
 
 // 같은 번호에는 항상 같은 0~1 값을 돌려주는 간단한 해시(배경 모양 변화용)
 function hash(n) {

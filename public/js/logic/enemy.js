@@ -1,7 +1,7 @@
 // 필드 적: 걷는 공룡(왕복), 익룡(사인파 비행). DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.4';
-import { moveAndCollide } from './collision.js?v=0.1.4';
-import { isSolid } from './level.js?v=0.1.4';
+import { CONFIG } from '../config.js?v=0.1.5';
+import { moveAndCollide } from './collision.js?v=0.1.5';
+import { isSolid } from './level.js?v=0.1.5';
 
 const T = CONFIG.tile;
 const E = CONFIG.enemies;
