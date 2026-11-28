@@ -116,15 +116,15 @@ dino-hunter/
 │     ├─ main.js
 │     ├─ config.js       밸런스·수치 상수(점프, 속도, 체력, 시간, 점수)
 │     ├─ core/           loop, input, camera, audio, storage, version
-│     ├─ logic/          player, enemy, boss, collision, level, score, item, trap, screens (DOM 무관)
-│     ├─ render/         draw 함수(월드, HUD, 메뉴 화면)
+│     ├─ logic/          player, enemy, boss, collision, level, game, score, item, trap, screens (DOM 무관)
+│     ├─ render/         draw 함수(background, world, draw=플레이어·HUD, 메뉴 화면)
 │     └─ levels/         stage1~3
-├─ tools/                make-icons.js 등 개발용 스크립트(배포 제외)
+├─ tools/                make-icons.js, bump-version.js 등 개발용 스크립트(배포 제외)
 ├─ tests/                Node 헤드리스 테스트
 ├─ .github/workflows/    ci.yml, pages.yml
 ├─ package.json, README.md, .gitignore, LICENSE
 ```
-- logic/ 모듈은 DOM과 Canvas를 쓰지 않는다. `screens.js`는 화면 상태 전이(타이틀, 메뉴, 게임, 일시정지, 게임오버, 클리어, 엔딩)만 다룬다.
+- logic/ 모듈은 DOM과 Canvas를 쓰지 않는다. `game.js`는 한 스테이지의 진행(체크포인트, 낙사 리스폰, 클리어)을, `screens.js`는 화면 상태 전이(타이틀, 메뉴, 게임, 일시정지, 게임오버, 클리어, 엔딩)를 다룬다.
 - logic/은 `config.js`만 import할 수 있다. 그 외 `core/`, `render/`를 import하지 않는다.
 
 ## 10. GitHub 운영 방식

@@ -1,11 +1,15 @@
-import { VERSION } from './core/version.js?v=0.1.1';
-import { CONFIG } from './config.js?v=0.1.1';
-import { setupPwa } from './core/pwa.js?v=0.1.1';
-import { createLoop } from './core/loop.js?v=0.1.1';
-import { createInput, isTouchDevice } from './core/input.js?v=0.1.1';
-import { layoutCanvas } from './core/screen.js?v=0.1.1';
-import { createPlayer, updatePlayer } from './logic/player.js?v=0.1.1';
-import { drawBackground, drawPlayer, drawHud } from './render/draw.js?v=0.1.1';
+import { VERSION } from './core/version.js?v=0.1.2';
+import { CONFIG } from './config.js?v=0.1.2';
+import { setupPwa } from './core/pwa.js?v=0.1.2';
+import { createLoop } from './core/loop.js?v=0.1.2';
+import { createInput, isTouchDevice } from './core/input.js?v=0.1.2';
+import { layoutCanvas } from './core/screen.js?v=0.1.2';
+import { createCamera, updateCamera } from './core/camera.js?v=0.1.2';
+import { createGame, updateGame } from './logic/game.js?v=0.1.2';
+import { STAGE1 } from './levels/stage1.js?v=0.1.2';
+import { drawBackground } from './render/background.js?v=0.1.2';
+import { drawTiles, drawMarkers } from './render/world.js?v=0.1.2';
+import { drawPlayer, drawHud } from './render/draw.js?v=0.1.2';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
 setupPwa();
@@ -28,21 +32,37 @@ const input = createInput({
   pauseButton: document.getElementById('pause-btn'),
 });
 
-const player = createPlayer();
+const game = createGame(STAGE1);
+const camera = createCamera();
+let lastEpoch = 0;
 let paused = false;
+updateCamera(camera, game.player, game.level, true);
 
 function update(dt) {
   if (input.takePause()) paused = !paused;
   if (paused) return;
-  updatePlayer(player, input.state, dt);
+  updateGame(game, input.state, dt);
+  // 리스폰(또는 다시 시작)하면 카메라를 바로 옮긴다
+  const snap = game.epoch !== lastEpoch;
+  lastEpoch = game.epoch;
+  updateCamera(camera, game.player, game.level, snap);
 }
 
 function render() {
   ctx.setTransform(view.kx, 0, 0, view.ky, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  drawBackground(ctx);
-  drawPlayer(ctx, player);
-  drawHud(ctx, { paused, touch });
+
+  const horizonY = (game.level.height - 3) * CONFIG.tile - camera.y;
+  drawBackground(ctx, camera, horizonY);
+
+  ctx.save();
+  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  drawTiles(ctx, game.level, camera);
+  drawMarkers(ctx, game.level, game.checkpoint);
+  drawPlayer(ctx, game.player);
+  ctx.restore();
+
+  drawHud(ctx, { paused, touch, status: game.status });
 }
 
 createLoop({ update, render }).start();

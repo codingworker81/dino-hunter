@@ -13,10 +13,10 @@ dino-hunter/
 │     ├─ main.js
 │     ├─ config.js       밸런스·수치 상수
 │     ├─ core/           loop, input, camera, audio, storage, version
-│     ├─ logic/          player, enemy, boss, collision, level, score, item, trap, screens (DOM 무관)
-│     ├─ render/         draw 함수(월드, HUD, 메뉴 화면)
+│     ├─ logic/          player, enemy, boss, collision, level, game, score, item, trap, screens (DOM 무관)
+│     ├─ render/         draw 함수(background, world, draw=플레이어·HUD, 메뉴 화면)
 │     └─ levels/         stage1~3
-├─ tools/                make-icons.js 등 개발용 스크립트(배포 제외)
+├─ tools/                make-icons.js, bump-version.js 등 개발용 스크립트(배포 제외)
 ├─ tests/                Node 헤드리스 테스트
 ├─ .github/workflows/    ci.yml, pages.yml
 ├─ package.json, README.md, .gitignore, LICENSE
@@ -24,7 +24,7 @@ dino-hunter/
 
 ## 역할
 - `core/`: 브라우저 환경과 맞닿은 기반 코드(루프, 입력, 카메라, 오디오, 저장, 버전)
-- `logic/`: 게임 규칙. DOM·Canvas 금지. `screens.js`는 화면 상태 전이만 다룬다.
+- `logic/`: 게임 규칙. DOM·Canvas 금지. `game.js`는 스테이지 진행, `screens.js`는 화면 상태 전이를 다룬다.
 - `render/`: Canvas에 그리는 함수. 상태를 바꾸지 않는다.
 - `levels/`: 문자열 배열 타일맵 데이터. 타일 크기 16px.
 - `tools/`: 배포되지 않는 스크립트.

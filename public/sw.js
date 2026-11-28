@@ -1,5 +1,5 @@
 // 서비스워커. 수정할 때마다 CACHE 이름의 버전을 version.js와 함께 올린다.
-const CACHE = 'dino-hunter-v0.1.1';
+const CACHE = 'dino-hunter-v0.1.2';
 
 // 앱 실행에 필요한 전체 파일(쿼리 없는 상대경로). 실제 파일과 일치해야 한다.
 const PRECACHE = [
@@ -14,8 +14,15 @@ const PRECACHE = [
   './js/core/loop.js',
   './js/core/input.js',
   './js/core/screen.js',
+  './js/core/camera.js',
   './js/logic/player.js',
+  './js/logic/level.js',
+  './js/logic/collision.js',
+  './js/logic/game.js',
+  './js/levels/stage1.js',
   './js/render/draw.js',
+  './js/render/background.js',
+  './js/render/world.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
