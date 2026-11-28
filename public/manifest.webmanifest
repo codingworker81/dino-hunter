@@ -1,0 +1,17 @@
+{
+  "name": "공룡 사냥꾼 (Dino Hunter)",
+  "short_name": "Dino Hunter",
+  "description": "원시인이 몽둥이로 공룡을 물리치는 횡스크롤 액션 게임",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#3b2a1a",
+  "background_color": "#3b2a1a",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
