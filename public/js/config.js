@@ -38,7 +38,23 @@ export const CONFIG = {
     knockbackTime: 0.25, // 넉백 동안 좌우 입력을 무시한다
   },
   lives: 3,
+  maxLives: 9, // 1UP으로 늘어나는 목숨의 상한
   stageTime: [150, 180, 210], // 스테이지별 제한 시간. 0이 되면 목숨 1개 감소
+  timeBonusPerSec: 10, // 클리어 시 남은 1초당 점수
+  items: {
+    size: 12, // 아이템 판정 크기(정사각형)
+    meatHeal: 1,
+    bone: 100,
+    star: 500,
+    oneup: 1,
+  },
+  traps: {
+    crumbleDelay: 0.5, // 무너지는 바닥: 밟고 이 시간 뒤 떨어진다
+    crumbleRestore: 3, // 떨어진 뒤 이 시간 뒤 복구된다
+    spikeH: 8, // 가시 판정 높이(타일 아래쪽부터)
+    lavaInset: 4, // 용암 판정은 타일 위쪽에서 이만큼 아래부터
+    rock: { size: 14, speed: 90, interval: 2.6, range: 300, maxAlive: 2 },
+  },
   enemies: {
     walker: { w: 14, h: 12, speed: 30, score: 100 },
     pterodactyl: { w: 16, h: 10, speed: 40, range: 64, amp: 14, freq: 0.6, score: 200 }, // freq: 위아래 왕복 횟수/초

@@ -1,16 +1,16 @@
-import { VERSION } from './core/version.js?v=0.1.5';
-import { CONFIG } from './config.js?v=0.1.5';
-import { setupPwa } from './core/pwa.js?v=0.1.5';
-import { createLoop } from './core/loop.js?v=0.1.5';
-import { createInput, isTouchDevice } from './core/input.js?v=0.1.5';
-import { layoutCanvas } from './core/screen.js?v=0.1.5';
-import { createCamera, updateCamera } from './core/camera.js?v=0.1.5';
-import { createGame, updateGame } from './logic/game.js?v=0.1.5';
-import { STAGE1 } from './levels/stage1.js?v=0.1.5';
-import { drawBackground } from './render/background.js?v=0.1.5';
-import { drawTiles, drawMarkers } from './render/world.js?v=0.1.5';
-import { drawPlayer, drawHud } from './render/draw.js?v=0.1.5';
-import { drawEnemies, drawParticles } from './render/entities.js?v=0.1.5';
+import { VERSION } from './core/version.js?v=0.1.6';
+import { CONFIG } from './config.js?v=0.1.6';
+import { setupPwa } from './core/pwa.js?v=0.1.6';
+import { createLoop } from './core/loop.js?v=0.1.6';
+import { createInput, isTouchDevice } from './core/input.js?v=0.1.6';
+import { layoutCanvas } from './core/screen.js?v=0.1.6';
+import { createCamera, updateCamera } from './core/camera.js?v=0.1.6';
+import { createGame, updateGame } from './logic/game.js?v=0.1.6';
+import { STAGES } from './levels/index.js?v=0.1.6';
+import { drawBackground } from './render/background.js?v=0.1.6';
+import { drawTiles, drawMarkers } from './render/world.js?v=0.1.6';
+import { drawPlayer, drawHud } from './render/draw.js?v=0.1.6';
+import { drawEnemies, drawParticles, drawItems, drawRocks } from './render/entities.js?v=0.1.6';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
 setupPwa();
@@ -33,7 +33,10 @@ const input = createInput({
   pauseButton: document.getElementById('pause-btn'),
 });
 
-const game = createGame(STAGE1);
+// 개발·확인용: 주소에 ?stage=2 처럼 붙이면 그 스테이지부터 시작한다
+const stageParam = Number(new URLSearchParams(location.search).get('stage'));
+const startStage = Number.isInteger(stageParam) && stageParam >= 1 && stageParam <= STAGES.length ? stageParam - 1 : 0;
+const game = createGame(STAGES, startStage);
 const camera = createCamera();
 let lastEpoch = 0;
 let paused = false;
@@ -54,7 +57,8 @@ function render() {
   ctx.imageSmoothingEnabled = false;
 
   const horizonY = (game.level.height - 3) * CONFIG.tile - camera.y;
-  drawBackground(ctx, camera, horizonY);
+  const time = performance.now() / 1000;
+  drawBackground(ctx, camera, horizonY, game.theme, time);
 
   // 화면 흔들림: 남은 시간에 비례하는 작은 무작위 오프셋
   const k = game.shake / CONFIG.feel.shakeTime;
@@ -63,12 +67,14 @@ function render() {
 
   ctx.save();
   ctx.translate(-Math.round(camera.x) + sx, -Math.round(camera.y) + sy);
-  drawTiles(ctx, game.level, camera);
+  drawTiles(ctx, game.level, camera, game.theme, time);
   drawMarkers(ctx, game.level, game.checkpoint);
+  drawItems(ctx, game.items, time);
   drawEnemies(ctx, game.enemies);
+  drawRocks(ctx, game.spawners);
   // 무적 중에는 깜빡인다(0.1초 간격)
   const blink = game.invuln > 0 && Math.floor(game.invuln * 10) % 2 === 1;
-  drawPlayer(ctx, game.player, { blink, hurt: game.knockback > 0, time: performance.now() / 1000 });
+  drawPlayer(ctx, game.player, { blink, hurt: game.knockback > 0, time });
   drawParticles(ctx, game.particles);
   ctx.restore();
 

@@ -78,16 +78,20 @@ test('클리어: 골에 닿으면 status가 clear가 되고 플레이어가 멈�
   assert.equal(g.player.x, x);
 });
 
-test('클리어 후: 점프를 새로 누르면 다시 시작한다', () => {
+test('클리어 후: 스테이지가 하나뿐이면 점프로 전체 클리어, 다시 점프하면 처음부터', () => {
   const g = createGame(ROWS);
   place(g, { tx: 18, ty: 3 });
   step(g);
   assert.equal(g.status, 'clear');
+  step(g, { ...NONE, jump: true });
+  assert.equal(g.status, 'allclear');
   const e = g.epoch;
+  step(g, NONE);
   step(g, { ...NONE, jump: true });
   assert.equal(g.status, 'playing');
   assert.ok(g.epoch > e);
   assert.equal(g.deaths, 0);
+  assert.equal(g.score.value, 0);
 });
 
 test('클리어 후: 점프를 누른 채로 도착했다면 키를 뗐다 다시 눌러야 한다', () => {
@@ -99,7 +103,7 @@ test('클리어 후: 점프를 누른 채로 도착했다면 키를 뗐다 다�
   assert.equal(g.status, 'clear');
   step(g, NONE);
   step(g, { ...NONE, jump: true });
-  assert.equal(g.status, 'playing');
+  assert.equal(g.status, 'allclear');
 });
 
 test('다시 시작: 시작 지점으로 돌아가고 체크포인트가 초기화된다', () => {

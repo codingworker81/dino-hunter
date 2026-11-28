@@ -1,9 +1,9 @@
 // 타일맵 파싱과 조회. DOM과 Canvas를 쓰지 않는다. (범례: PRD 5.1)
-import { CONFIG } from '../config.js?v=0.1.5';
+import { CONFIG } from '../config.js?v=0.1.6';
 
 const T = CONFIG.tile;
 
-// 타일로 남는 기호. '#'만 고체이고 나머지는 이후 단계(M4)에서 쓴다.
+// 타일로 남는 기호. '#'과 '='(무너지는 바닥, 떨어지기 전)은 고체, '^'(가시)와 '~'(용암)는 통과한다.
 const TILE_CHARS = new Set(['#', '^', '=', '~']);
 // 위치만 기록하고 빈칸으로 바꾸는 개체 기호
 const ENTITY_TYPES = {
@@ -30,6 +30,7 @@ export function parseLevel(rows) {
     goal: null,
     bossStart: null,
     entities: [],
+    crumble: new Map(), // 무너지는 바닥 상태. 키 'tx,ty' → { timer, fallen }
   };
   let goalMin = null;
   let goalMax = null;
@@ -77,8 +78,16 @@ export function tileAt(level, tx, ty) {
   return level.tiles[ty][tx];
 }
 
+export const cellKey = (tx, ty) => tx + ',' + ty;
+
 export function isSolid(level, tx, ty) {
-  return tileAt(level, tx, ty) === '#';
+  const t = tileAt(level, tx, ty);
+  if (t === '#') return true;
+  if (t === '=') {
+    const s = level.crumble && level.crumble.get(cellKey(tx, ty));
+    return !(s && s.fallen);
+  }
+  return false;
 }
 
 // 칸 좌표의 위치에서 플레이어를 세울 좌표(칸 아래쪽 중앙에 발이 닿음)

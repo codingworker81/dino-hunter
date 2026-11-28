@@ -22,6 +22,14 @@ export const PALETTE = {
   P: '#6a4485', // 익룡 날개 막
   y: '#f2b134', // 부리
   r: '#d84343', // 볏
+  M: '#c0523a', // 고기
+  L: '#e88466', // 고기 밝은 부분
+  n: '#f4ecd8', // 뼈
+  N: '#c9bfa8', // 뼈 그림자
+  Y: '#ffd23f', // 별
+  O: '#e09a1a', // 별 그림자
+  q: '#8a7d74', // 바위
+  Q: '#5e524b', // 바위 그림자
 };
 
 // 부품을 겹쳐 한 프레임을 만든다. parts: [rows, x, y] 순서대로 그리며 '.'은 아래를 가리지 않는다.
@@ -222,6 +230,69 @@ export const PTERODACTYL = {
   fly: [compose(26, 11, 12, [[PTERO_UP, 0, 0]]), compose(26, 11, 12, [[PTERO_DOWN, 0, 0]])],
 };
 
+// ---------------- 아이템 ----------------
+const MEAT = [
+  '.kk.........kk.',
+  'knnk.kkkkk.knnk',
+  '.knnkMMLMMknnk.',
+  '..kkMLLMMMMkk..',
+  '...kMMMMMMMk...',
+  '..kkMMMMMMMkk..',
+  '.knnkMMMMMknnk.',
+  'knnk.kkkkk.knnk',
+  '.kk.........kk.',
+];
+const BONE = [
+  '.kk......kk.',
+  'knnkkkkkknnk',
+  '.knnnnnnnnk.',
+  'knNkkkkkkNnk',
+  '.kk......kk.',
+];
+const STAR = [
+  '.....k.....',
+  '....kYk....',
+  '....kYk....',
+  'kkkkYYYkkkk',
+  '.kYYYYYYYk.',
+  '..kYYwYYk..',
+  '..kYYYYYk..',
+  '.kYYOkOYYk.',
+  '.kYOk.kOYk.',
+  'kYOk...kOYk',
+  'kkk.....kkk',
+];
+
+export const ITEMS = {
+  meat: compose(15, 9, 7, [[MEAT, 0, 0]]),
+  bone: compose(12, 5, 6, [[BONE, 0, 0]]),
+  star: compose(11, 11, 5, [[STAR, 0, 0]]),
+  oneup: compose(14, 12, 7, [[HEAD, 0, 0]]), // 원시인 얼굴 = 목숨 하나
+};
+
+// ---------------- 굴러오는 바위 ----------------
+const ROCK = [
+  '....kkkkkk....',
+  '..kkqqqqqqkk..',
+  '.kqqqQqqqqqqk.',
+  '.kqqqqqqqQqqk.',
+  'kqqQqqqqqqqqqk',
+  'kqqqqqqQqqqqqk',
+  'kqqqqqqqqqqQqk',
+  'kqQqqqqqqqqqqk',
+  'kqqqqqQqqqqqqk',
+  'kqqqqqqqqqQqqk',
+  '.kqqQqqqqqqqk.',
+  '.kqqqqqqQqqQk.',
+  '..kkqqqqqqkk..',
+  '....kkkkkk....',
+];
+const ROCK_TURNED = ROCK.map((r) => [...r].reverse().join('')).reverse(); // 반 바퀴 돈 모습
+
+export const ROCKS = {
+  roll: [compose(14, 14, 7, [[ROCK, 0, 0]]), compose(14, 14, 7, [[ROCK_TURNED, 0, 0]])],
+};
+
 // 모든 프레임을 이름과 함께 돌려준다(미리보기·테스트용)
 export function allFrames() {
   const out = [];
@@ -229,6 +300,8 @@ export function allFrames() {
   for (const [k, v] of Object.entries(PLAYER)) add('player.' + k, v);
   for (const [k, v] of Object.entries(WALKER)) add('walker.' + k, v);
   for (const [k, v] of Object.entries(PTERODACTYL)) add('ptero.' + k, v);
+  for (const [k, v] of Object.entries(ITEMS)) add('item.' + k, v);
+  for (const [k, v] of Object.entries(ROCKS)) add('rock.' + k, v);
   return out;
 }
 

@@ -1,72 +1,100 @@
-// 한 스테이지의 진행: 플레이어, 적, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
+// 게임 진행: 스테이지, 플레이어, 적, 아이템, 함정, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
 // DOM과 Canvas를 쓰지 않는다.
-import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.5';
-import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.5';
-import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.5';
-import { createScore, addScore, killScore } from './score.js?v=0.1.5';
-import { aabbOverlap } from './collision.js?v=0.1.5';
-import { CONFIG } from '../config.js?v=0.1.5';
+import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.6';
+import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.6';
+import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.6';
+import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.6';
+import {
+  touchingSpike,
+  touchingLava,
+  stepOnCrumble,
+  updateCrumble,
+  resetCrumble,
+  createRockSpawner,
+  updateRocks,
+  resetRocks,
+} from './trap.js?v=0.1.6';
+import { createScore, addScore, killScore } from './score.js?v=0.1.6';
+import { aabbOverlap } from './collision.js?v=0.1.6';
+import { CONFIG } from '../config.js?v=0.1.6';
 
 const T = CONFIG.tile;
 const H = CONFIG.health;
 const F = CONFIG.feel;
 
-// stageIndex: 0부터. 제한 시간을 고르는 데 쓴다.
-export function createGame(rows, stageIndex = 0) {
-  const level = parseLevel(rows);
-  const start = spawnPoint(level.playerStart, CONFIG.player.w, CONFIG.player.h);
+// stages: [{ rows, theme, name }] 또는 타일맵 한 개(문자열 배열)
+function normalizeStages(stages) {
+  if (typeof stages[0] === 'string') return [{ rows: stages, theme: 'forest', name: '' }];
+  return stages;
+}
+
+// stageIndex: 시작할 스테이지(0부터). 제한 시간도 이 번호로 고른다.
+export function createGame(stages, stageIndex = 0) {
   const g = {
-    level,
+    stages: normalizeStages(stages),
     stageIndex,
-    timeLimit: CONFIG.stageTime[stageIndex] ?? CONFIG.stageTime[0],
+    level: null,
+    theme: 'forest',
+    timeLimit: 0,
     player: null,
     enemies: [],
+    items: [],
+    spawners: [],
     particles: [],
-    checkpoint: { x: start.x, y: start.y }, // 마지막으로 지난 체크포인트(처음에는 시작 지점)
-    status: 'playing', // 'playing' | 'clear' | 'gameover'
+    checkpoint: null, // 마지막으로 지난 체크포인트(처음에는 시작 지점)
+    status: 'playing', // 'playing' | 'clear' | 'gameover' | 'allclear'
     hp: H.max,
     lives: CONFIG.lives,
     invuln: 0, // 남은 무적 시간
     knockback: 0, // 남은 넉백 시간(이동 입력 무시)
     time: 0, // 남은 시간
+    timeBonus: 0, // 직전 클리어의 남은 시간 보너스
     score: createScore(),
     hitstop: 0, // 남은 히트스톱 프레임
     shake: 0, // 남은 화면 흔들림 시간
     deaths: 0, // 잃은 목숨 수
-    epoch: 0, // 리스폰·다시 시작할 때마다 1씩 늘어난다(카메라를 바로 옮길 때 사용)
-    jumpHeld: false, // 클리어·게임오버 후 다시 시작하는 입력의 눌린 순간 감지용
+    epoch: 0, // 스테이지 시작·리스폰마다 1씩 늘어난다(카메라를 바로 옮길 때 사용)
+    jumpHeld: false, // 클리어·게임오버 후 다음 진행 입력의 눌린 순간 감지용
   };
-  resetStage(g);
+  loadStage(g, stageIndex);
   return g;
 }
 
-function spawnEnemies(g) {
-  g.enemies = g.level.entities
-    .filter((e) => ENEMY_TYPES.includes(e.type))
-    .map((e) => createEnemy(e.type, e));
-}
-
-// 시작 지점부터 새로 시작한다(점수·목숨 초기화)
-function resetStage(g) {
+// 스테이지를 처음 상태로 불러온다. 점수·목숨·체력은 건드리지 않는다.
+function loadStage(g, index) {
+  const def = g.stages[Math.min(index, g.stages.length - 1)];
+  g.stageIndex = index;
+  g.level = parseLevel(def.rows);
+  g.theme = def.theme || 'forest';
+  g.timeLimit = CONFIG.stageTime[index] ?? CONFIG.stageTime[CONFIG.stageTime.length - 1];
   const start = spawnPoint(g.level.playerStart, CONFIG.player.w, CONFIG.player.h);
   g.checkpoint = { x: start.x, y: start.y };
   g.player = createPlayer(start.x, start.y);
   g.status = 'playing';
-  g.hp = H.max;
-  g.lives = CONFIG.lives;
   g.invuln = 0;
   g.knockback = 0;
   g.time = g.timeLimit;
-  g.score = createScore();
+  g.timeBonus = 0;
   g.hitstop = 0;
   g.shake = 0;
-  g.deaths = 0;
   g.particles = [];
-  spawnEnemies(g);
+  const ents = g.level.entities;
+  g.enemies = ents.filter((e) => ENEMY_TYPES.includes(e.type)).map((e) => createEnemy(e.type, e));
+  g.items = ents.filter((e) => ITEM_TYPES.includes(e.type)).map((e) => createItem(e.type, e));
+  g.spawners = ents.filter((e) => e.type === 'rock').map((e) => createRockSpawner(e));
   g.epoch++;
 }
 
-// 체크포인트에서 다시 시작한다(체력·시간 회복, 잠깐 무적)
+// 처음(스테이지 1)부터 새로 시작한다
+function newGame(g) {
+  g.hp = H.max;
+  g.lives = CONFIG.lives;
+  g.score = createScore();
+  g.deaths = 0;
+  loadStage(g, 0);
+}
+
+// 체크포인트에서 다시 시작한다(체력·시간 회복, 잠깐 무적, 함정 초기화)
 function respawn(g) {
   const p = g.player;
   p.x = g.checkpoint.x;
@@ -81,6 +109,8 @@ function respawn(g) {
   g.time = g.timeLimit;
   g.invuln = H.invuln;
   g.knockback = 0;
+  resetCrumble(g.level);
+  for (const s of g.spawners) resetRocks(s);
   g.epoch++;
 }
 
@@ -96,7 +126,7 @@ export function loseLife(g) {
   respawn(g);
 }
 
-// 적과 닿았을 때. 무적 중이면 무시한다. fromX: 부딪힌 상대의 가운데 x(넉백 방향)
+// 적·함정에 닿았을 때. 무적 중이면 무시한다. fromX: 부딪힌 상대의 가운데 x(넉백 방향)
 export function hurtPlayer(g, fromX) {
   if (g.invuln > 0 || g.status !== 'playing') return false;
   g.hp--;
@@ -115,17 +145,25 @@ export function hurtPlayer(g, fromX) {
   return true;
 }
 
+function burst(g, cx, cy) {
+  for (let i = 0; i < F.particleCount; i++) {
+    const a = (i / F.particleCount) * Math.PI * 2;
+    g.particles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(a) * F.particleSpeed,
+      vy: Math.sin(a) * F.particleSpeed - F.particleSpeed / 2,
+      life: F.particleLife,
+    });
+  }
+}
+
 function killEnemy(g, e) {
   e.alive = false;
   addScore(g.score, killScore(e.type));
   g.hitstop = F.hitstopFrames;
   g.shake = F.shakeTime;
-  const cx = e.x + e.w / 2;
-  const cy = e.y + e.h / 2;
-  for (let i = 0; i < F.particleCount; i++) {
-    const a = (i / F.particleCount) * Math.PI * 2;
-    g.particles.push({ x: cx, y: cy, vx: Math.cos(a) * F.particleSpeed, vy: Math.sin(a) * F.particleSpeed - F.particleSpeed / 2, life: F.particleLife });
-  }
+  burst(g, e.x + e.w / 2, e.y + e.h / 2);
 }
 
 function updateParticles(g, dt) {
@@ -138,12 +176,27 @@ function updateParticles(g, dt) {
   g.particles = g.particles.filter((s) => s.life > 0);
 }
 
+// 골에 닿았을 때: 남은 시간 보너스를 더하고 클리어 상태가 된다
+function clearStage(g) {
+  g.timeBonus = Math.ceil(g.time) * CONFIG.timeBonusPerSec;
+  addScore(g.score, g.timeBonus);
+  g.status = 'clear';
+}
+
+// 클리어 화면에서 다음 스테이지로. 마지막 스테이지였다면 전체 클리어.
+export function nextStage(g) {
+  if (g.stageIndex + 1 < g.stages.length) loadStage(g, g.stageIndex + 1);
+  else g.status = 'allclear';
+}
+
 export function updateGame(g, input, dt) {
   const jumpPressed = input.jump && !g.jumpHeld;
   g.jumpHeld = !!input.jump;
 
   if (g.status !== 'playing') {
-    if (jumpPressed) resetStage(g);
+    if (!jumpPressed) return;
+    if (g.status === 'clear') nextStage(g);
+    else newGame(g); // 게임오버, 전체 클리어
     return;
   }
 
@@ -160,35 +213,47 @@ export function updateGame(g, input, dt) {
   g.time = Math.max(0, g.time - dt);
 
   const p = g.player;
-  updatePlayer(p, input, dt, g.level, g.knockback === 0);
+  const level = g.level;
+  updatePlayer(p, input, dt, level, g.knockback === 0);
+  if (p.onGround) stepOnCrumble(level, p);
+  updateCrumble(level, dt, [p]);
 
-  if (isFallen(g.level, p) || g.time <= 0) {
+  if (isFallen(level, p) || touchingLava(level, p) || g.time <= 0) {
     loseLife(g);
     return;
   }
 
-  for (const e of g.enemies) updateEnemy(e, g.level, dt);
+  for (const e of g.enemies) updateEnemy(e, level, dt);
+  for (const s of g.spawners) updateRocks(s, level, dt, p);
 
-  // 공격 판정: 히트박스에 닿은 적을 처치한다
+  // 공격 판정: 히트박스에 닿은 적을 처치한다(바위는 부서지지 않는다)
   const box = attackBox(p);
   if (box) {
     for (const e of g.enemies) if (e.alive && aabbOverlap(box, e)) killEnemy(g, e);
   }
 
-  // 피격 판정
-  for (const e of g.enemies) {
-    if (e.alive && aabbOverlap(p, e)) {
-      hurtPlayer(g, e.x + e.w / 2);
-      if (g.status !== 'playing') return;
-      break;
-    }
+  // 아이템
+  for (const it of g.items) {
+    if (it.taken || !aabbOverlap(p, it)) continue;
+    applyItem(g, it, (pts) => addScore(g.score, pts));
+    burst(g, it.x + it.w / 2, it.y + it.h / 2);
   }
 
-  // 적이 맵 아래로 떨어지면 없앤다
-  for (const e of g.enemies) if (e.alive && isFallen(g.level, e)) e.alive = false;
+  // 피격 판정: 적, 바위, 가시
+  let hitFrom = null;
+  for (const e of g.enemies) if (hitFrom === null && e.alive && aabbOverlap(p, e)) hitFrom = e.x + e.w / 2;
+  for (const s of g.spawners) for (const r of s.rocks) if (hitFrom === null && aabbOverlap(p, r)) hitFrom = r.x + r.w / 2;
+  if (hitFrom === null) hitFrom = touchingSpike(level, p);
+  if (hitFrom !== null) {
+    hurtPlayer(g, hitFrom);
+    if (g.status !== 'playing') return;
+  }
+
+  // 적이 맵 아래로 떨어지거나 용암에 빠지면 없앤다
+  for (const e of g.enemies) if (e.alive && (isFallen(level, e) || touchingLava(level, e))) e.alive = false;
 
   // 체크포인트: 더 앞쪽 것만 갱신한다
-  for (const cp of g.level.checkpoints) {
+  for (const cp of level.checkpoints) {
     const rect = { x: cp.tx * T, y: cp.ty * T, w: T, h: T };
     if (aabbOverlap(p, rect)) {
       const s = spawnPoint(cp, p.w, p.h);
@@ -196,9 +261,9 @@ export function updateGame(g, input, dt) {
     }
   }
 
-  if (aabbOverlap(p, g.level.goal)) g.status = 'clear';
+  if (aabbOverlap(p, level.goal)) clearStage(g);
 }
 
 export function restartGame(g) {
-  resetStage(g);
+  newGame(g);
 }

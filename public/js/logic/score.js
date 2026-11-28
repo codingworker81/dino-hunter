@@ -1,5 +1,5 @@
 // 점수 집계. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.5';
+import { CONFIG } from '../config.js?v=0.1.6';
 
 export function createScore() {
   return { value: 0 };
