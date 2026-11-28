@@ -1,56 +1,32 @@
 // 플레이어와 화면 고정 요소(HUD, 안내, 상태 화면)를 그린다. 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.4';
+import { CONFIG } from '../config.js?v=0.1.5';
+import { drawSprite } from './sprites.js?v=0.1.5';
+import { playerFrame } from './animation.js?v=0.1.5';
+import { PLAYER } from './sprite-data.js?v=0.1.5';
 
-// 플레이어: 사각형 + 눈, 공격 중에는 몽둥이를 휘두른다 (월드 좌표)
-// blink: true이면 이번 프레임에는 그리지 않는다(무적 깜빡임)
-export function drawPlayer(ctx, p, blink = false) {
+// 플레이어: 픽셀 스프라이트 (월드 좌표)
+// opts.blink: true이면 이번 프레임에는 그리지 않는다(무적 깜빡임). opts.hurt: 넉백 중. opts.time: 화면 시계(초)
+export function drawPlayer(ctx, p, { blink = false, hurt = false, time = 0 } = {}) {
   if (blink) return;
-  const x = Math.round(p.x);
-  const y = Math.round(p.y);
-  ctx.fillStyle = '#c9803c';
-  ctx.fillRect(x, y, p.w, p.h);
-  ctx.fillStyle = '#7a4a1f';
-  ctx.fillRect(x, y + p.h - 6, p.w, 6); // 가죽 옷
-  ctx.fillStyle = '#fff';
-  const ex = p.facing > 0 ? x + p.w - 5 : x + 1;
-  ctx.fillRect(ex, y + 4, 4, 4);
-  ctx.fillStyle = '#000';
-  ctx.fillRect(ex + (p.facing > 0 ? 2 : 0), y + 5, 2, 2);
-  drawClub(ctx, p, x, y);
+  const frame = playerFrame(p, { hurt, time });
+  drawSprite(ctx, frame, p.x + p.w / 2, p.y + p.h, p.facing);
+  if (frame === PLAYER.attackSwing) drawSwingTrail(ctx, p);
 }
 
-function drawClub(ctx, p, x, y) {
+// 휘두르는 순간 몽둥이 끝에 흰 잔상
+function drawSwingTrail(ctx, p) {
   const A = CONFIG.attack;
-  const swinging = p.attackTimer > 0;
-  // 0(들어 올림) → 1(앞으로 내려침)
-  const k = swinging ? 1 - p.attackTimer / A.duration : 0;
-  const angle = swinging ? -Math.PI * 0.6 + k * Math.PI * 0.9 : -Math.PI * 0.55;
-  const hx = p.facing > 0 ? x + p.w - 2 : x + 2; // 손 위치
-  const hy = y + 10;
-  ctx.save();
-  ctx.translate(hx, hy);
-  ctx.scale(p.facing, 1);
-  ctx.rotate(angle);
-  ctx.fillStyle = '#8b5a2b';
-  ctx.fillRect(0, -2, 12, 3);
-  ctx.fillStyle = '#6b4220';
-  ctx.fillRect(9, -3, 6, 5);
-  ctx.restore();
-  if (swinging) {
-    // 휘두르는 궤적
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const cx = hx;
-    const r = 14;
-    const a0 = -Math.PI * 0.6;
-    const a1 = a0 + k * Math.PI * 0.9;
-    if (p.facing > 0) ctx.arc(cx, hy, r, a0, a1);
-    else ctx.arc(cx, hy, r, Math.PI - a1, Math.PI - a0);
-    ctx.stroke();
-  }
+  const cx = p.x + p.w / 2;
+  const tip = cx + p.facing * (A.reach + 6);
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (p.facing > 0) ctx.arc(cx, p.y + p.h - 6, A.reach + 6, -Math.PI * 0.45, 0);
+  else ctx.arc(cx, p.y + p.h - 6, A.reach + 6, Math.PI, Math.PI * 1.45);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillRect(Math.round(tip), Math.round(p.y + p.h - 7), 1, 1);
 }
-
 function centerText(ctx, text, y, size, color) {
   ctx.fillStyle = color;
   ctx.font = `${size}px sans-serif`;

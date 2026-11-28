@@ -1,16 +1,16 @@
-import { VERSION } from './core/version.js?v=0.1.4';
-import { CONFIG } from './config.js?v=0.1.4';
-import { setupPwa } from './core/pwa.js?v=0.1.4';
-import { createLoop } from './core/loop.js?v=0.1.4';
-import { createInput, isTouchDevice } from './core/input.js?v=0.1.4';
-import { layoutCanvas } from './core/screen.js?v=0.1.4';
-import { createCamera, updateCamera } from './core/camera.js?v=0.1.4';
-import { createGame, updateGame } from './logic/game.js?v=0.1.4';
-import { STAGE1 } from './levels/stage1.js?v=0.1.4';
-import { drawBackground } from './render/background.js?v=0.1.4';
-import { drawTiles, drawMarkers } from './render/world.js?v=0.1.4';
-import { drawPlayer, drawHud } from './render/draw.js?v=0.1.4';
-import { drawEnemies, drawParticles } from './render/entities.js?v=0.1.4';
+import { VERSION } from './core/version.js?v=0.1.5';
+import { CONFIG } from './config.js?v=0.1.5';
+import { setupPwa } from './core/pwa.js?v=0.1.5';
+import { createLoop } from './core/loop.js?v=0.1.5';
+import { createInput, isTouchDevice } from './core/input.js?v=0.1.5';
+import { layoutCanvas } from './core/screen.js?v=0.1.5';
+import { createCamera, updateCamera } from './core/camera.js?v=0.1.5';
+import { createGame, updateGame } from './logic/game.js?v=0.1.5';
+import { STAGE1 } from './levels/stage1.js?v=0.1.5';
+import { drawBackground } from './render/background.js?v=0.1.5';
+import { drawTiles, drawMarkers } from './render/world.js?v=0.1.5';
+import { drawPlayer, drawHud } from './render/draw.js?v=0.1.5';
+import { drawEnemies, drawParticles } from './render/entities.js?v=0.1.5';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
 setupPwa();
@@ -68,7 +68,7 @@ function render() {
   drawEnemies(ctx, game.enemies);
   // 무적 중에는 깜빡인다(0.1초 간격)
   const blink = game.invuln > 0 && Math.floor(game.invuln * 10) % 2 === 1;
-  drawPlayer(ctx, game.player, blink);
+  drawPlayer(ctx, game.player, { blink, hurt: game.knockback > 0, time: performance.now() / 1000 });
   drawParticles(ctx, game.particles);
   ctx.restore();
 

@@ -1,0 +1,30 @@
+// 상태에 맞는 스프라이트 프레임을 고른다. 순수 함수(DOM 없음, 테스트 가능).
+import { CONFIG } from '../config.js?v=0.1.5';
+import { PLAYER, WALKER, PTERODACTYL } from './sprite-data.js?v=0.1.5';
+
+const WALK_STEP_PX = 5; // 이만큼 움직일 때마다 걷기 프레임이 바뀐다
+const BLINK_EVERY = 3; // 눈 깜빡임 주기(초)
+const BLINK_TIME = 0.12;
+
+// p: 플레이어, opts: { hurt: 넉백 중인가, time: 화면 시계(초) }
+export function playerFrame(p, { hurt = false, time = 0 } = {}) {
+  if (hurt) return PLAYER.hurt;
+  if (p.attackTimer > 0) {
+    const k = 1 - p.attackTimer / CONFIG.attack.duration;
+    return k < 0.35 ? PLAYER.attackRaise : PLAYER.attackSwing;
+  }
+  if (!p.onGround) return p.vy < 0 ? PLAYER.jump : PLAYER.fall;
+  if (Math.abs(p.vx) > 5) {
+    const i = Math.floor(Math.abs(p.x) / WALK_STEP_PX) % PLAYER.walk.length;
+    return PLAYER.walk[i];
+  }
+  return time % BLINK_EVERY < BLINK_TIME ? PLAYER.blink : PLAYER.idle;
+}
+
+export function walkerFrame(e) {
+  return WALKER.walk[Math.floor(Math.abs(e.x) / 4) % WALKER.walk.length];
+}
+
+export function pterodactylFrame(e) {
+  return PTERODACTYL.fly[Math.sin(e.t * 12) > 0 ? 0 : 1];
+}

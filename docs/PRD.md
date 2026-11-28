@@ -117,9 +117,9 @@ dino-hunter/
 │     ├─ config.js       밸런스·수치 상수(점프, 속도, 체력, 시간, 점수)
 │     ├─ core/           loop, input, camera, audio, storage, version
 │     ├─ logic/          player, enemy, boss, collision, level, game, score, item, trap, screens (DOM 무관)
-│     ├─ render/         draw 함수(background, world, entities=적·파티클, draw=플레이어·HUD, 메뉴 화면)
+│     ├─ render/         draw 함수(background, world, entities=적·파티클, draw=플레이어·HUD, sprites·sprite-data·animation=픽셀 스프라이트, 메뉴 화면)
 │     └─ levels/         stage1~3
-├─ tools/                make-icons.js, bump-version.js 등 개발용 스크립트(배포 제외)
+├─ tools/                make-icons.js, bump-version.js, preview-sprites.js, png.js 등 개발용 스크립트(배포 제외, 출력은 tools/out/)
 ├─ tests/                Node 헤드리스 테스트
 ├─ .github/workflows/    ci.yml, pages.yml
 ├─ package.json, README.md, .gitignore, LICENSE
