@@ -6,6 +6,20 @@ export const CONFIG = {
   step: 1 / 60, // 고정 타임스텝
   maxFrameDt: 0.1, // 탭 전환 등으로 큰 dt가 들어오면 이 값으로 자른다
   topbarH: 32, // 상단바 높이(px). 캔버스 크기 계산에서 뺀다
+  // 설정 화면에서 고르는 터치 패드 크기(버튼 지름 CSS px)와 투명도
+  ui: {
+    padSizes: [
+      { label: '작게', px: 56 },
+      { label: '보통', px: 68 },
+      { label: '크게', px: 84 },
+    ],
+    padOpacities: [
+      { label: '연하게', value: 0.4 },
+      { label: '보통', value: 0.7 },
+      { label: '진하게', value: 0.95 },
+    ],
+    diagInterval: 0.5, // 진단 표시를 새로 고치는 간격(초)
+  },
   camera: {
     deadZoneW: 80, // 화면 가운데 이 폭 안에서는 카메라가 움직이지 않는다
     lockEase: 0.12, // 보스전에서 고정 위치로 옮겨 가는 비율(프레임당)
@@ -59,6 +73,7 @@ export const CONFIG = {
     crumbleDelay: 0.5, // 무너지는 바닥: 밟고 이 시간 뒤 떨어진다
     crumbleRestore: 3, // 떨어진 뒤 이 시간 뒤 복구된다
     spikeH: 8, // 가시 판정 높이(타일 아래쪽부터)
+    spikeInset: 2, // 가시 판정의 좌우 여백
     lavaInset: 4, // 용암 판정은 타일 위쪽에서 이만큼 아래부터
     rock: { size: 14, speed: 90, interval: 2.6, range: 300, maxAlive: 2 },
   },
@@ -81,6 +96,10 @@ export const CONFIG = {
     rockCount: 4,
     rockSpacing: 72, // 낙석 사이 간격
     rockSize: 14,
+    rockHeight: 240, // 낙석이 떨어지기 시작하는 높이(바닥 위 px)
+    rockStagger: 30, // 낙석마다 시작 높이를 이만큼 더 높여 차례로 떨어지게 한다
+    spawnInset: 40, // 등장 위치: 아레나 오른쪽 끝에서 안쪽으로
+    edgeMargin: 4, // 낙석이 아레나 가장자리에서 떨어지는 최소 거리
     hitInvuln: 0.35, // 맞은 뒤 다시 맞지 않는 시간
     deathTime: 1.6, // 쓰러지는 연출 시간
     score: 2000,

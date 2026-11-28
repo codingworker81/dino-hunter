@@ -76,7 +76,7 @@ test('화면: 설정에서 소리 항목을 고르면 toggleSound, 돌아가기�
   assert.equal(screenInput(s, CONFIRM, ctx), 'toggleSound');
   assert.equal(s.screen, 'settings');
   assert.match(menuItems('settings', { muted: true })[0].label, /꺼짐/);
-  screenInput(s, NEXT, ctx);
+  screenInput(s, PREV, ctx); // 맨 아래 '돌아가기'
   screenInput(s, CONFIRM, ctx);
   assert.equal(s.screen, 'menu');
   assert.equal(menuItems('menu', ctx)[s.index].id, 'settings');
@@ -162,4 +162,21 @@ test('이벤트: 점프·공격·아이템·피격·목숨 감소를 events에 �
   g.player.y = 9999;
   updateGame(g, NONE, CONFIG.step);
   assert.ok(g.events.includes('lose'));
+});
+
+test('설정: 패드 크기·진하기·진단 표시 항목이 각각 명령을 낸다', () => {
+  const s = { screen: 'settings', index: 0 };
+  const c = { ...ctx, padSize: 2, padOpacity: 0, diagnostics: true };
+  const items = menuItems('settings', c);
+  assert.deepEqual(items.map((i) => i.id), ['sound', 'padSize', 'padOpacity', 'diag', 'back']);
+  assert.match(items[1].label, /크게/);
+  assert.match(items[2].label, /연하게/);
+  assert.match(items[3].label, /켬/);
+  const cmds = [];
+  for (let i = 1; i <= 3; i++) {
+    s.index = i;
+    cmds.push(screenInput(s, CONFIRM, c));
+  }
+  assert.deepEqual(cmds, ['cycleSize', 'cycleOpacity', 'toggleDiag']);
+  assert.equal(s.screen, 'settings', '설정을 바꿔도 설정 화면에 머문다');
 });

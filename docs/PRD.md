@@ -1,9 +1,10 @@
-# 공룡 사냥꾼 (Dino Hunter) PRD
+# 석기시대 시즌1 (Stone Age Season 1) PRD
 
 ## 1. 개요
 - 한 줄 소개: 원시인이 몽둥이로 공룡과 동물을 물리치며 스테이지를 돌파하는 횡스크롤 플랫폼 액션 게임
 - 영감: 고인돌(Prehistorik), 페르시아의 왕자. 원작의 캐릭터·그림·음악·이름은 쓰지 않고 전부 새로 만든다.
 - 플랫폼: PWA (HTML5 Canvas + 순수 JavaScript, ES 모듈). 스마트폰과 PC 브라우저에서 같은 코드로 실행하고, 홈 화면/앱으로 설치해 오프라인에서도 실행한다.
+- 제목: 석기시대 시즌1 (Stone Age Season 1). 저장소 이름과 배포 주소(`dino-hunter`)는 기존 설치·북마크를 위해 유지한다.
 - 소스 관리: GitHub 저장소(public), 배포는 GitHub Pages(HTTPS, PWA 설치 조건 충족). 배포 주소는 `/dino-hunter/` 하위 경로이므로 모든 경로를 상대경로로 쓴다.
 
 ## 2. 목표와 비목표

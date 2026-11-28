@@ -1,9 +1,9 @@
 // 타이틀·메뉴·도움말·설정·일시정지 화면을 그린다(화면 좌표). 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.10';
-import { menuRects } from '../logic/screens.js?v=0.1.10';
-import { drawBackground } from './background.js?v=0.1.10';
-import { drawSprite } from './sprites.js?v=0.1.10';
-import { PLAYER, WALKER, BOSS, ITEMS } from './sprite-data.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
+import { menuRects } from '../logic/screens.js?v=1.0.0';
+import { drawBackground } from './background.js?v=1.0.0';
+import { drawSprite } from './sprites.js?v=1.0.0';
+import { PLAYER, WALKER, BOSS, ITEMS } from './sprite-data.js?v=1.0.0';
 
 const { w: VW, h: VH } = CONFIG.view;
 const GROUND = VH - 40;
@@ -39,8 +39,8 @@ function dim(ctx, a = 0.45) {
 }
 
 function logo(ctx, y, size) {
-  text(ctx, '공룡 사냥꾼', VW / 2, y, size, '#ffd23f', 'center', true);
-  text(ctx, 'DINO HUNTER', VW / 2, y + size * 0.75, Math.round(size * 0.4), '#fff');
+  text(ctx, '석기시대 시즌1', VW / 2, y, size, '#ffd23f', 'center', true);
+  text(ctx, 'STONE AGE · SEASON 1', VW / 2, y + size * 0.75, Math.round(size * 0.4), '#fff');
 }
 
 function drawItemsList(ctx, screen, s, mctx) {
@@ -79,7 +79,7 @@ export function drawScreen(ctx, s, opts) {
   } else if (s.screen === 'menu' || s.screen === 'settings') {
     dim(ctx, 0.4);
     logo(ctx, 44, 24);
-    text(ctx, s.screen === 'settings' ? '설정' : '메뉴', VW / 2, 92, 11, '#fff');
+    text(ctx, s.screen === 'settings' ? '설정' : '메뉴', VW / 2, 84, 11, '#fff');
     drawItemsList(ctx, s.screen, s, mctx);
     const hint = touch ? '항목을 누르세요' : '↑↓ 선택  Space 결정  Esc 뒤로';
     text(ctx, hint, VW / 2, VH - 16, 9, '#ddd');

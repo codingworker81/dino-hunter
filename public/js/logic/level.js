@@ -1,5 +1,5 @@
 // 타일맵 파싱과 조회. DOM과 Canvas를 쓰지 않는다. (범례: PRD 5.1)
-import { CONFIG } from '../config.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
 
 const T = CONFIG.tile;
 

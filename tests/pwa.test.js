@@ -80,8 +80,9 @@ test('sw.js: precache 목록의 파일이 모두 존재한다', () => {
     if (f === './') continue;
     assert.ok(existsSync(join(pub, f)), `없는 파일: ${f}`);
   }
-  // 반대 방향: public/js의 모든 JS 파일이 목록에 있어야 한다
-  for (const abs of jsFiles) {
+  // 반대 방향: public 아래 모든 파일(sw.js 자신과 .gitkeep 제외)이 목록에 있어야 오프라인에서 빠짐없이 뜬다
+  const all = walk(pub).filter((p) => !/[\\/](sw\.js|\.gitkeep)$/.test(p));
+  for (const abs of all) {
     const rel = './' + abs.slice(pub.length + 1).replaceAll('\\', '/');
     assert.ok(files.includes(rel), `precache 누락: ${rel}`);
   }

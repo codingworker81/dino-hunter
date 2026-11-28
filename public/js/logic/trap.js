@@ -1,7 +1,7 @@
 // 함정: 가시, 무너지는 바닥, 굴러오는 바위, 용암. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.10';
-import { tileAt, cellKey, isFallen, spawnPoint } from './level.js?v=0.1.10';
-import { moveAndCollide, aabbOverlap } from './collision.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
+import { tileAt, cellKey, isFallen, spawnPoint } from './level.js?v=1.0.0';
+import { moveAndCollide, aabbOverlap } from './collision.js?v=1.0.0';
 
 const T = CONFIG.tile;
 const TR = CONFIG.traps;
@@ -18,7 +18,7 @@ function forCells(level, body, fn) {
 
 // ---- 가시 ----
 export function spikeRect(tx, ty) {
-  return { x: tx * T + 2, y: (ty + 1) * T - TR.spikeH, w: T - 4, h: TR.spikeH };
+  return { x: tx * T + TR.spikeInset, y: (ty + 1) * T - TR.spikeH, w: T - TR.spikeInset * 2, h: TR.spikeH };
 }
 
 // 닿은 가시의 가운데 x를 돌려준다(없으면 null)
