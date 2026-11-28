@@ -1,6 +1,6 @@
 // 플레이어 이동·점프 로직. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.8';
-import { moveAndCollide } from './collision.js?v=0.1.8';
+import { CONFIG } from '../config.js?v=0.1.10';
+import { moveAndCollide } from './collision.js?v=0.1.10';
 
 const P = CONFIG.player;
 
@@ -26,6 +26,7 @@ export function createPlayer(x = 0, y = 0) {
 }
 
 // 공격을 시작할 수 있으면 시작한다. 공격 키를 새로 누른 순간에만 동작한다.
+// 반환: 이번 프레임에 공격을 시작했는가
 function updateAttack(p, input, dt) {
   const A = CONFIG.attack;
   const pressed = input.attack && !p.attackHeld;
@@ -37,7 +38,9 @@ function updateAttack(p, input, dt) {
   if (pressed && p.attackCooldown === 0) {
     p.attackTimer = A.duration;
     p.attackCooldown = weaponOf(p).cooldown;
+    return true;
   }
+  return false;
 }
 
 export function weaponOf(p) {
@@ -62,10 +65,12 @@ function approach(v, target, delta) {
 
 // input: { left, right, jump, attack } 현재 눌림 상태. dt: 초. level: parseLevel 결과
 // control이 false이면(넉백 중) 좌우 입력을 무시한다.
+// 반환: { jumped, attacked } 이번 프레임에 점프·공격을 시작했는가(효과음용)
 export function updatePlayer(p, input, dt, level, control = true) {
   const jumpPressed = input.jump && !p.jumpHeld;
   p.jumpHeld = !!input.jump;
-  updateAttack(p, input, dt);
+  const attacked = updateAttack(p, input, dt);
+  let jumped = false;
 
   // 가로 이동: 가속/감속
   const dir = control ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
@@ -86,6 +91,7 @@ export function updatePlayer(p, input, dt, level, control = true) {
     p.coyoteTimer = 0;
     p.onGround = false;
     p.jumpCut = false;
+    jumped = true;
   }
 
   // 가변 점프: 상승 중에 키를 떼면 상승 속도를 한 번만 줄인다
@@ -98,4 +104,5 @@ export function updatePlayer(p, input, dt, level, control = true) {
   p.vy = Math.min(p.vy + P.gravity * dt, P.maxFall);
   const hit = moveAndCollide(p, level, dt);
   p.onGround = hit.onGround;
+  return { jumped, attacked };
 }

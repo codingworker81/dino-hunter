@@ -1,6 +1,6 @@
 // 상태에 맞는 스프라이트 프레임을 고른다. 순수 함수(DOM 없음, 테스트 가능).
-import { CONFIG } from '../config.js?v=0.1.8';
-import { PLAYER_SETS, WALKER, PTERODACTYL, ITEMS, ROCKS, BOSS } from './sprite-data.js?v=0.1.8';
+import { CONFIG } from '../config.js?v=0.1.10';
+import { PLAYER_SETS, WALKER, PTERODACTYL, ITEMS, ROCKS, BOSS } from './sprite-data.js?v=0.1.10';
 
 const WALK_STEP_PX = 5; // 이만큼 움직일 때마다 걷기 프레임이 바뀐다
 const BLINK_EVERY = 3; // 눈 깜빡임 주기(초)

@@ -1,7 +1,7 @@
 // 함정: 가시, 무너지는 바닥, 굴러오는 바위, 용암. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.8';
-import { tileAt, cellKey, isFallen, spawnPoint } from './level.js?v=0.1.8';
-import { moveAndCollide, aabbOverlap } from './collision.js?v=0.1.8';
+import { CONFIG } from '../config.js?v=0.1.10';
+import { tileAt, cellKey, isFallen, spawnPoint } from './level.js?v=0.1.10';
+import { moveAndCollide, aabbOverlap } from './collision.js?v=0.1.10';
 
 const T = CONFIG.tile;
 const TR = CONFIG.traps;

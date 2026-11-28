@@ -1,9 +1,9 @@
 // 게임 진행: 스테이지, 플레이어, 적, 아이템, 함정, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
 // DOM과 Canvas를 쓰지 않는다.
-import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.8';
-import { createPlayer, updatePlayer, attackBox, weaponOf } from './player.js?v=0.1.8';
-import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.8';
-import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.8';
+import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.10';
+import { createPlayer, updatePlayer, attackBox, weaponOf } from './player.js?v=0.1.10';
+import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.10';
+import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.10';
 import {
   touchingSpike,
   touchingLava,
@@ -13,11 +13,11 @@ import {
   createRockSpawner,
   updateRocks,
   resetRocks,
-} from './trap.js?v=0.1.8';
-import { createScore, addScore, killScore } from './score.js?v=0.1.8';
-import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=0.1.8';
-import { aabbOverlap } from './collision.js?v=0.1.8';
-import { CONFIG } from '../config.js?v=0.1.8';
+} from './trap.js?v=0.1.10';
+import { createScore, addScore, killScore } from './score.js?v=0.1.10';
+import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=0.1.10';
+import { aabbOverlap } from './collision.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=0.1.10';
 
 const T = CONFIG.tile;
 const H = CONFIG.health;
@@ -61,6 +61,9 @@ export function createGame(stages, stageIndex = 0) {
     deaths: 0, // 잃은 목숨 수
     epoch: 0, // 스테이지 시작·리스폰마다 1씩 늘어난다(카메라를 바로 옮길 때 사용)
     jumpHeld: false, // 클리어·게임오버 후 다음 진행 입력의 눌린 순간 감지용
+    // 효과음·연출용 이벤트. 로직이 쌓고 main이 읽은 뒤 비운다.
+    // 'jump' 'swing' 'kill' 'hurt' 'lose' 'gameover' 'item' 'weapon' 'bossHit' 'thud' 'roar' 'rock' 'clear' 'ending'
+    events: [],
   };
   loadStage(g, stageIndex);
   return g;
@@ -136,10 +139,12 @@ function respawn(g) {
 export function loseLife(g) {
   g.lives--;
   g.deaths++;
+  g.events.push('lose');
   if (g.weapon > 0) setWeapon(g, g.weapon - 1);
   if (g.lives <= 0) {
     g.lives = 0;
     g.status = 'gameover';
+    g.events.push('gameover');
     return;
   }
   respawn(g);
@@ -149,6 +154,7 @@ export function loseLife(g) {
 export function hurtPlayer(g, fromX) {
   if (g.invuln > 0 || g.status !== 'playing') return false;
   g.hp--;
+  g.events.push('hurt');
   if (g.hp <= 0) {
     g.hp = 0;
     loseLife(g);
@@ -185,6 +191,7 @@ function burst(g, cx, cy) {
 
 function killEnemy(g, e) {
   e.alive = false;
+  g.events.push('kill');
   addScore(g.score, killScore(e.type));
   g.hitstop = F.hitstopFrames;
   g.shake = F.shakeTime;
@@ -206,6 +213,7 @@ function clearStage(g) {
   g.timeBonus = Math.ceil(g.time) * CONFIG.timeBonusPerSec;
   addScore(g.score, g.timeBonus);
   g.status = 'clear';
+  g.events.push('clear');
 }
 
 // 보스를 쓰러뜨렸을 때: 보스 점수와 남은 시간 보너스를 더하고 엔딩으로
@@ -214,6 +222,7 @@ function finishBoss(g) {
   g.timeBonus = Math.ceil(g.time) * CONFIG.timeBonusPerSec;
   addScore(g.score, g.timeBonus);
   g.status = 'ending';
+  g.events.push('ending');
 }
 
 function updateBossFight(g, dt) {
@@ -240,7 +249,11 @@ function updateBossFight(g, dt) {
   }
   const b = g.boss;
   for (const ev of updateBoss(b, dt, g.level, p)) {
-    if (ev === 'land' || ev === 'wall') g.shake = F.shakeTime * 2;
+    if (ev === 'land' || ev === 'wall') {
+      g.shake = F.shakeTime * 2;
+      g.events.push('thud');
+    }
+    if (ev === 'roar' || ev === 'rock') g.events.push(ev);
     if (ev === 'dead') finishBoss(g);
   }
 }
@@ -280,7 +293,9 @@ export function updateGame(g, input, dt) {
 
   const p = g.player;
   const level = g.level;
-  updatePlayer(p, input, dt, level, g.knockback === 0);
+  const act = updatePlayer(p, input, dt, level, g.knockback === 0);
+  if (act.jumped) g.events.push('jump');
+  if (act.attacked) g.events.push('swing');
   if (p.onGround) stepOnCrumble(level, p);
   updateCrumble(level, dt, [p]);
 
@@ -304,6 +319,7 @@ export function updateGame(g, input, dt) {
     if (b && aabbOverlap(box, b) && hitBoss(b, weaponOf(p).bossDamage)) {
       g.hitstop = F.hitstopFrames;
       g.shake = F.shakeTime;
+      g.events.push('bossHit');
       burst(g, box.x + box.w / 2, box.y + box.h / 2);
     }
   }
@@ -313,6 +329,7 @@ export function updateGame(g, input, dt) {
     if (it.taken || !aabbOverlap(p, it)) continue;
     const before = g.weapon;
     applyItem(g, it, (pts) => addScore(g.score, pts));
+    g.events.push(g.weapon !== before ? 'weapon' : 'item');
     if (g.weapon !== before) setWeapon(g, g.weapon);
     burst(g, it.x + it.w / 2, it.y + it.h / 2);
   }
