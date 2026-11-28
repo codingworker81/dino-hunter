@@ -1,15 +1,16 @@
-import { VERSION } from './core/version.js?v=0.1.2';
-import { CONFIG } from './config.js?v=0.1.2';
-import { setupPwa } from './core/pwa.js?v=0.1.2';
-import { createLoop } from './core/loop.js?v=0.1.2';
-import { createInput, isTouchDevice } from './core/input.js?v=0.1.2';
-import { layoutCanvas } from './core/screen.js?v=0.1.2';
-import { createCamera, updateCamera } from './core/camera.js?v=0.1.2';
-import { createGame, updateGame } from './logic/game.js?v=0.1.2';
-import { STAGE1 } from './levels/stage1.js?v=0.1.2';
-import { drawBackground } from './render/background.js?v=0.1.2';
-import { drawTiles, drawMarkers } from './render/world.js?v=0.1.2';
-import { drawPlayer, drawHud } from './render/draw.js?v=0.1.2';
+import { VERSION } from './core/version.js?v=0.1.4';
+import { CONFIG } from './config.js?v=0.1.4';
+import { setupPwa } from './core/pwa.js?v=0.1.4';
+import { createLoop } from './core/loop.js?v=0.1.4';
+import { createInput, isTouchDevice } from './core/input.js?v=0.1.4';
+import { layoutCanvas } from './core/screen.js?v=0.1.4';
+import { createCamera, updateCamera } from './core/camera.js?v=0.1.4';
+import { createGame, updateGame } from './logic/game.js?v=0.1.4';
+import { STAGE1 } from './levels/stage1.js?v=0.1.4';
+import { drawBackground } from './render/background.js?v=0.1.4';
+import { drawTiles, drawMarkers } from './render/world.js?v=0.1.4';
+import { drawPlayer, drawHud } from './render/draw.js?v=0.1.4';
+import { drawEnemies, drawParticles } from './render/entities.js?v=0.1.4';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
 setupPwa();
@@ -55,14 +56,23 @@ function render() {
   const horizonY = (game.level.height - 3) * CONFIG.tile - camera.y;
   drawBackground(ctx, camera, horizonY);
 
+  // 화면 흔들림: 남은 시간에 비례하는 작은 무작위 오프셋
+  const k = game.shake / CONFIG.feel.shakeTime;
+  const sx = k > 0 ? Math.round((Math.random() * 2 - 1) * CONFIG.feel.shakeAmp * k) : 0;
+  const sy = k > 0 ? Math.round((Math.random() * 2 - 1) * CONFIG.feel.shakeAmp * k) : 0;
+
   ctx.save();
-  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  ctx.translate(-Math.round(camera.x) + sx, -Math.round(camera.y) + sy);
   drawTiles(ctx, game.level, camera);
   drawMarkers(ctx, game.level, game.checkpoint);
-  drawPlayer(ctx, game.player);
+  drawEnemies(ctx, game.enemies);
+  // 무적 중에는 깜빡인다(0.1초 간격)
+  const blink = game.invuln > 0 && Math.floor(game.invuln * 10) % 2 === 1;
+  drawPlayer(ctx, game.player, blink);
+  drawParticles(ctx, game.particles);
   ctx.restore();
 
-  drawHud(ctx, { paused, touch, status: game.status });
+  drawHud(ctx, { paused, touch, game });
 }
 
 createLoop({ update, render }).start();

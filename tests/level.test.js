@@ -83,7 +83,7 @@ test('스테이지 1: 파싱되고 필수 요소와 개체가 있다', () => {
   assert.equal(isSolid(lv, lv.playerStart.tx, lv.playerStart.ty + 1), true);
 });
 
-test('스테이지 1: 구덩이 폭은 점프로 넘을 수 있는 3칸 이하다', () => {
+test('스테이지 1: 구덩이 폭은 2칸 이하다(최대 점프 거리 안에 여유 있게)', () => {
   const lv = parseLevel(STAGE1);
   const bottom = lv.height - 1;
   let run = 0;
@@ -93,5 +93,5 @@ test('스테이지 1: 구덩이 폭은 점프로 넘을 수 있는 3칸 이하�
     maxRun = Math.max(maxRun, run);
   }
   assert.ok(maxRun >= 1, '구덩이가 있어야 한다');
-  assert.ok(maxRun <= 3, `가장 넓은 구덩이 ${maxRun}칸`);
+  assert.ok(maxRun <= 2, `가장 넓은 구덩이 ${maxRun}칸`);
 });
