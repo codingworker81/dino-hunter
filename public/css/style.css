@@ -1,6 +1,10 @@
 * { box-sizing: border-box; }
 
-:root { --topbar-h: 32px; }
+:root {
+  --topbar-h: 32px;
+  --pad-btn: 68px; /* 터치 패드 버튼 지름(설정에서 바꿈) */
+  --pad-opacity: 0.7; /* 터치 패드 진하기(설정에서 바꿈) */
+}
 
 html, body {
   margin: 0;
@@ -86,14 +90,35 @@ body.touch #touch-ui { display: block; }
     calc(14px + env(safe-area-inset-bottom))
     calc(14px + env(safe-area-inset-left));
   pointer-events: none;
-  opacity: 0.7;
+  opacity: var(--pad-opacity);
 }
 .pad-group { display: flex; gap: 12px; pointer-events: none; }
 .pad-group button {
-  width: 68px;
-  height: 68px;
+  width: var(--pad-btn);
+  height: var(--pad-btn);
   border-radius: 50%;
   pointer-events: auto;
+  transition: transform 0.05s, background-color 0.05s;
+}
+/* 누르는 동안 피드백 */
+#touch-ui button.pressed {
+  background: rgba(255, 255, 255, 0.45);
+  transform: scale(0.92);
+}
+
+/* 진단 표시: 우상단. 게임 화면(HUD)을 가리지 않게 상단바 안에 둔다 */
+#diag {
+  position: fixed;
+  top: 6px;
+  right: calc(10px + env(safe-area-inset-right));
+  z-index: 15;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #9f9;
+  font: 11px/1.4 ui-monospace, Consolas, monospace;
+  white-space: pre;
+  pointer-events: none;
 }
 
 [hidden] { display: none !important; }

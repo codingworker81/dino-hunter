@@ -1,6 +1,6 @@
 {
-  "name": "공룡 사냥꾼 (Dino Hunter)",
-  "short_name": "Dino Hunter",
+  "name": "석기시대 시즌1 (Stone Age Season 1)",
+  "short_name": "석기시대 시즌1",
   "description": "원시인이 몽둥이로 공룡을 물리치는 횡스크롤 액션 게임",
   "start_url": "./index.html",
   "scope": "./",

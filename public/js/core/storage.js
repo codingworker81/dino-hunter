@@ -1,9 +1,12 @@
-// 최고 점수, 음소거, 진행 스테이지를 localStorage에 저장한다.
+// 최고 점수, 음소거, 진행 스테이지, 터치 패드 설정, 진단 표시를 localStorage에 저장한다.
 // 저장된 값이 잘못되었거나 localStorage를 쓸 수 없으면(사생활 보호 모드 등) 기본값으로 동작한다.
 // backend를 넘기면 그것을 쓴다(테스트용). getItem/setItem만 있으면 된다.
 
 export const STORAGE_KEY = 'dino-hunter:v1';
-export const DEFAULTS = Object.freeze({ highScore: 0, muted: false, progress: 0 });
+// padSize·padOpacity는 CONFIG.ui의 목록 번호(0~2, 기본 1 = 보통)
+export const DEFAULTS = Object.freeze({ highScore: 0, muted: false, progress: 0, padSize: 1, padOpacity: 1, diagnostics: false });
+const OPTION_COUNT = 3;
+const isOption = (v) => Number.isInteger(v) && v >= 0 && v < OPTION_COUNT;
 const MAX_SCORE = 999999999;
 
 // 값 하나씩 검사해서 잘못된 항목만 기본값으로 바꾼다
@@ -13,6 +16,9 @@ export function sanitize(raw, stageCount = 3) {
   if (Number.isInteger(raw.highScore) && raw.highScore >= 0 && raw.highScore <= MAX_SCORE) out.highScore = raw.highScore;
   if (typeof raw.muted === 'boolean') out.muted = raw.muted;
   if (Number.isInteger(raw.progress) && raw.progress >= 0 && raw.progress < stageCount) out.progress = raw.progress;
+  if (isOption(raw.padSize)) out.padSize = raw.padSize;
+  if (isOption(raw.padOpacity)) out.padOpacity = raw.padOpacity;
+  if (typeof raw.diagnostics === 'boolean') out.diagnostics = raw.diagnostics;
   return out;
 }
 
@@ -69,6 +75,17 @@ export function createStorage({ backend = defaultBackend(), stageCount = 3 } = {
       data.progress = stageIndex;
       save();
       return true;
+    },
+    // 패드 크기·투명도를 다음 단계로(끝에서 처음으로). 바뀐 번호를 돌려준다
+    cycle(key) {
+      if (key !== 'padSize' && key !== 'padOpacity') return null;
+      data[key] = (data[key] + 1) % OPTION_COUNT;
+      save();
+      return data[key];
+    },
+    setDiagnostics(on) {
+      data.diagnostics = !!on;
+      save();
     },
     resetProgress() {
       data.progress = 0;

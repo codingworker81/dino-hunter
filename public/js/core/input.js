@@ -70,10 +70,12 @@ export function createInput({ padRoot, pauseButton, tapTarget }) {
         e.preventDefault();
         btn.setPointerCapture(e.pointerId);
         touches[a].add(e.pointerId);
+        btn.classList.add('pressed');
         sync();
       });
       const up = (e) => {
         touches[a].delete(e.pointerId);
+        if (touches[a].size === 0) btn.classList.remove('pressed');
         sync();
       };
       btn.addEventListener('pointerup', up);
@@ -87,7 +89,11 @@ export function createInput({ padRoot, pauseButton, tapTarget }) {
     pauseButton.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       pausePressed = true;
+      pauseButton.classList.add('pressed');
     });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
+      pauseButton.addEventListener(ev, () => pauseButton.classList.remove('pressed'));
+    }
   }
 
   if (tapTarget) {

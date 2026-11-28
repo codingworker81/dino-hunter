@@ -6,10 +6,11 @@
 //                   └─뒤로──▶ title                           game(게임오버·엔딩 후 확인) ──▶ title
 //
 // act(이번 프레임에 새로 눌린 동작): { prev, next, confirm, back }
-// 결과로 main이 처리할 명령을 돌려준다: 'start' | 'continue' | 'resume' | 'quit' | 'toggleSound' | null
-import { CONFIG } from '../config.js?v=0.1.10';
+// 결과로 main이 처리할 명령을 돌려준다:
+//   'start' | 'continue' | 'pause' | 'resume' | 'quit' | 'toggleSound' | 'cycleSize' | 'cycleOpacity' | 'toggleDiag' | null
+import { CONFIG } from '../config.js?v=1.0.0';
 
-// 메뉴 항목. ctx: { hasProgress, muted, progressStage }
+// 메뉴 항목. ctx: { hasProgress, muted, progressStage, padSize, padOpacity, diagnostics }
 export function menuItems(screen, ctx = {}) {
   switch (screen) {
     case 'menu':
@@ -22,6 +23,9 @@ export function menuItems(screen, ctx = {}) {
     case 'settings':
       return [
         { id: 'sound', label: `소리: ${ctx.muted ? '꺼짐' : '켜짐'}` },
+        { id: 'padSize', label: `터치 패드 크기: ${CONFIG.ui.padSizes[ctx.padSize ?? 1].label}` },
+        { id: 'padOpacity', label: `터치 패드 진하기: ${CONFIG.ui.padOpacities[ctx.padOpacity ?? 1].label}` },
+        { id: 'diag', label: `진단 표시: ${ctx.diagnostics ? '켬' : '끔'}` },
         { id: 'back', label: '돌아가기' },
       ];
     case 'paused':
@@ -60,6 +64,12 @@ function choose(s, item, ctx) {
       return null;
     case 'sound':
       return 'toggleSound';
+    case 'padSize':
+      return 'cycleSize';
+    case 'padOpacity':
+      return 'cycleOpacity';
+    case 'diag':
+      return 'toggleDiag';
     case 'back':
       go(s, 'menu');
       s.index = menuItems('menu', ctx).length - 1; // 설정 항목 쪽으로 돌아간다
@@ -126,8 +136,11 @@ export const MENU_LAYOUT = { w: 200, h: 24, gap: 6, top: 112 };
 
 export function menuRects(screen, ctx = {}) {
   const L = MENU_LAYOUT;
+  const items = menuItems(screen, ctx);
   const x = (CONFIG.view.w - L.w) / 2;
-  return menuItems(screen, ctx).map((item, i) => ({ ...item, x, y: L.top + i * (L.h + L.gap), w: L.w, h: L.h }));
+  // 항목이 많으면 아래 안내 문구(22px)와 겹치지 않게 위로 올린다
+  const top = Math.min(L.top, CONFIG.view.h - 22 - items.length * (L.h + L.gap));
+  return items.map((item, i) => ({ ...item, x, y: top + i * (L.h + L.gap), w: L.w, h: L.h }));
 }
 
 // (x, y)를 눌렀을 때. 항목 위면 그 항목을 고르고 실행한다. 타이틀·도움말은 어디를 눌러도 다음으로.

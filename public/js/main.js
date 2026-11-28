@@ -1,21 +1,21 @@
-import { VERSION } from './core/version.js?v=0.1.10';
-import { CONFIG } from './config.js?v=0.1.10';
-import { setupPwa } from './core/pwa.js?v=0.1.10';
-import { createLoop } from './core/loop.js?v=0.1.10';
-import { createInput, isTouchDevice } from './core/input.js?v=0.1.10';
-import { layoutCanvas } from './core/screen.js?v=0.1.10';
-import { createCamera, updateCamera } from './core/camera.js?v=0.1.10';
-import { createStorage } from './core/storage.js?v=0.1.10';
-import { createAudio } from './core/audio.js?v=0.1.10';
-import { createGame, updateGame } from './logic/game.js?v=0.1.10';
-import { createScreens, screenInput, screenTap, autoPause, toTitle } from './logic/screens.js?v=0.1.10';
-import { STAGES } from './levels/index.js?v=0.1.10';
-import { drawBackground } from './render/background.js?v=0.1.10';
-import { drawTiles, drawMarkers } from './render/world.js?v=0.1.10';
-import { drawPlayer, drawHud } from './render/draw.js?v=0.1.10';
-import { drawEnemies, drawParticles, drawItems, drawRocks } from './render/entities.js?v=0.1.10';
-import { drawBoss, drawBossBar } from './render/boss.js?v=0.1.10';
-import { drawScreen } from './render/screens.js?v=0.1.10';
+import { VERSION } from './core/version.js?v=1.0.0';
+import { CONFIG } from './config.js?v=1.0.0';
+import { setupPwa } from './core/pwa.js?v=1.0.0';
+import { createLoop } from './core/loop.js?v=1.0.0';
+import { createInput, isTouchDevice } from './core/input.js?v=1.0.0';
+import { layoutCanvas } from './core/screen.js?v=1.0.0';
+import { createCamera, updateCamera } from './core/camera.js?v=1.0.0';
+import { createStorage } from './core/storage.js?v=1.0.0';
+import { createAudio } from './core/audio.js?v=1.0.0';
+import { createGame, updateGame } from './logic/game.js?v=1.0.0';
+import { createScreens, screenInput, screenTap, autoPause, toTitle } from './logic/screens.js?v=1.0.0';
+import { STAGES } from './levels/index.js?v=1.0.0';
+import { drawBackground } from './render/background.js?v=1.0.0';
+import { drawTiles, drawMarkers } from './render/world.js?v=1.0.0';
+import { drawPlayer, drawHud } from './render/draw.js?v=1.0.0';
+import { drawEnemies, drawParticles, drawItems, drawRocks } from './render/entities.js?v=1.0.0';
+import { drawBoss, drawBossBar } from './render/boss.js?v=1.0.0';
+import { drawScreen } from './render/screens.js?v=1.0.0';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
 setupPwa();
@@ -41,6 +41,17 @@ const input = createInput({
 const storage = createStorage({ stageCount: STAGES.length });
 const audio = createAudio({ muted: storage.get().muted });
 const screens = createScreens();
+const diagEl = document.getElementById('diag');
+
+// 설정(패드 크기·진하기, 진단 표시)을 화면에 반영한다
+function applySettings() {
+  const d = storage.get();
+  const root = document.documentElement.style;
+  root.setProperty('--pad-btn', CONFIG.ui.padSizes[d.padSize].px + 'px');
+  root.setProperty('--pad-opacity', String(CONFIG.ui.padOpacities[d.padOpacity].value));
+  diagEl.hidden = !d.diagnostics;
+}
+applySettings();
 const camera = createCamera();
 
 let game = createGame(STAGES, 0);
@@ -59,7 +70,14 @@ if (Number.isInteger(stageParam) && stageParam >= 1 && stageParam <= STAGES.leng
 
 function menuContext() {
   const d = storage.get();
-  return { hasProgress: d.progress > 0, progressStage: d.progress, muted: audio.muted };
+  return {
+    hasProgress: d.progress > 0,
+    progressStage: d.progress,
+    muted: audio.muted,
+    padSize: d.padSize,
+    padOpacity: d.padOpacity,
+    diagnostics: d.diagnostics,
+  };
 }
 
 function startGame(stageIndex) {
@@ -97,6 +115,21 @@ function runCommand(cmd) {
     case 'toggleSound':
       audio.setMuted(!audio.muted);
       storage.setMuted(audio.muted);
+      audio.play('select');
+      break;
+    case 'cycleSize':
+      storage.cycle('padSize');
+      applySettings();
+      audio.play('select');
+      break;
+    case 'cycleOpacity':
+      storage.cycle('padOpacity');
+      applySettings();
+      audio.play('select');
+      break;
+    case 'toggleDiag':
+      storage.setDiagnostics(!storage.get().diagnostics);
+      applySettings();
       audio.play('select');
       break;
     case 'pause':
@@ -210,7 +243,24 @@ function renderGame(time) {
   drawHud(ctx, { touch, game, newRecord });
 }
 
+// 진단 표시: 버전, 창 크기(innerWidth x innerHeight), 배율, devicePixelRatio, fps
+let frames = 0;
+let diagT = performance.now();
+function updateDiag(now) {
+  frames++;
+  const elapsed = (now - diagT) / 1000;
+  if (elapsed < CONFIG.ui.diagInterval) return;
+  const fps = Math.round(frames / elapsed);
+  frames = 0;
+  diagT = now;
+  if (diagEl.hidden) return;
+  const dpr = window.devicePixelRatio || 1;
+  diagEl.textContent =
+    `v${VERSION}  ${window.innerWidth}x${window.innerHeight}  x${view.scale}  dpr${dpr}  ${fps}fps`;
+}
+
 function render() {
+  updateDiag(performance.now());
   ctx.setTransform(view.kx, 0, 0, view.ky, 0, 0);
   ctx.imageSmoothingEnabled = false;
   const time = performance.now() / 1000;

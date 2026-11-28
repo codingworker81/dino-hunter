@@ -7,8 +7,8 @@
 //
 // 패턴마다 예고 동작(…Warn)이 telegraph(0.5초)만큼 있다. 2페이즈(체력 50% 이하)에서는
 // 돌진·낙석 속도와 대기 시간이 speedMul(1.3배)만큼 빨라지고, 예고 시간은 그대로다.
-import { CONFIG } from '../config.js?v=0.1.10';
-import { moveAndCollide } from './collision.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
+import { moveAndCollide } from './collision.js?v=1.0.0';
 
 const B = CONFIG.boss;
 export const PATTERNS = ['charge', 'tail', 'roar'];
@@ -16,7 +16,7 @@ export const PATTERNS = ['charge', 'tail', 'roar'];
 // arena: { x, w, floorY } 보스전 공간(월드 좌표). floorY는 바닥 윗면 y
 export function createBoss(arena) {
   return {
-    x: arena.x + arena.w - B.w - 40,
+    x: arena.x + arena.w - B.w - B.spawnInset,
     y: arena.floorY - B.h - B.dropFrom,
     w: B.w,
     h: B.h,
@@ -58,9 +58,9 @@ function spawnRocks(b, player) {
   const offsets = [0, -1, 1, -2, 2, -3, 3];
   for (let i = 0; i < B.rockCount; i++) {
     let x = cx + offsets[i] * B.rockSpacing - s / 2;
-    x = Math.max(a.x + 4, Math.min(a.x + a.w - s - 4, x));
+    x = Math.max(a.x + B.edgeMargin, Math.min(a.x + a.w - s - B.edgeMargin, x));
     // 위에서 차례로 떨어지도록 높이를 조금씩 다르게 한다
-    b.rocks.push({ x, y: a.floorY - 240 - i * 30, w: s, h: s, vx: 0, vy: 0, alive: true });
+    b.rocks.push({ x, y: a.floorY - B.rockHeight - i * B.rockStagger, w: s, h: s, vx: 0, vy: 0, alive: true });
   }
 }
 

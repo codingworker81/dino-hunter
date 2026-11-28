@@ -1,9 +1,9 @@
 // 게임 진행: 스테이지, 플레이어, 적, 아이템, 함정, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
 // DOM과 Canvas를 쓰지 않는다.
-import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.10';
-import { createPlayer, updatePlayer, attackBox, weaponOf } from './player.js?v=0.1.10';
-import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.10';
-import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.10';
+import { parseLevel, spawnPoint, isFallen } from './level.js?v=1.0.0';
+import { createPlayer, updatePlayer, attackBox, weaponOf } from './player.js?v=1.0.0';
+import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=1.0.0';
+import { createItem, applyItem, ITEM_TYPES } from './item.js?v=1.0.0';
 import {
   touchingSpike,
   touchingLava,
@@ -13,11 +13,11 @@ import {
   createRockSpawner,
   updateRocks,
   resetRocks,
-} from './trap.js?v=0.1.10';
-import { createScore, addScore, killScore } from './score.js?v=0.1.10';
-import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=0.1.10';
-import { aabbOverlap } from './collision.js?v=0.1.10';
-import { CONFIG } from '../config.js?v=0.1.10';
+} from './trap.js?v=1.0.0';
+import { createScore, addScore, killScore } from './score.js?v=1.0.0';
+import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=1.0.0';
+import { aabbOverlap } from './collision.js?v=1.0.0';
+import { CONFIG } from '../config.js?v=1.0.0';
 
 const T = CONFIG.tile;
 const H = CONFIG.health;

@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
 
 // 가용 영역에 논리 화면을 맞추는 배율을 계산한다. (PRD 8장)
 // 배율 2 이상이면 정수로 내리고, 2 미만이면 소수 배율을 그대로 쓴다.

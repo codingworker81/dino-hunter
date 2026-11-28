@@ -1,6 +1,6 @@
 // 아이템: 고기(체력 +1), 뼈다귀(+100), 별(+500, 무기 +1단계), 1UP(목숨 +1), 돌도끼(무기 +1단계).
 // DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
 
 const T = CONFIG.tile;
 const I = CONFIG.items;

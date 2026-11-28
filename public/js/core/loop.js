@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
 
 // 경과 시간을 고정 스텝 횟수로 바꾼다. 큰 dt는 maxDt로 자른다. (DOM 무관, 테스트 가능)
 export function createAccumulator(step = CONFIG.step, maxDt = CONFIG.maxFrameDt) {

@@ -1,9 +1,9 @@
 // 플레이어와 화면 고정 요소(HUD, 안내, 상태 화면)를 그린다. 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.10';
-import { drawSprite } from './sprites.js?v=0.1.10';
-import { playerFrame } from './animation.js?v=0.1.10';
-import { ITEMS } from './sprite-data.js?v=0.1.10';
-import { weaponOf } from '../logic/player.js?v=0.1.10';
+import { CONFIG } from '../config.js?v=1.0.0';
+import { drawSprite } from './sprites.js?v=1.0.0';
+import { playerFrame } from './animation.js?v=1.0.0';
+import { ITEMS } from './sprite-data.js?v=1.0.0';
+import { weaponOf } from '../logic/player.js?v=1.0.0';
 
 // 플레이어: 픽셀 스프라이트 (월드 좌표)
 // opts.blink: true이면 이번 프레임에는 그리지 않는다(무적 깜빡임). opts.hurt: 넉백 중. opts.time: 화면 시계(초)
