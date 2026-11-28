@@ -1,7 +1,7 @@
 // 타일맵(땅, 가시, 무너지는 바닥, 용암)과 지점 표시(체크포인트, 골)를 그린다. 상태를 바꾸지 않는다.
 // 호출 전에 ctx를 카메라만큼 평행이동해 둔다(월드 좌표로 그린다).
-import { CONFIG } from '../config.js?v=0.1.6';
-import { tileAt, isSolid, cellKey } from '../logic/level.js?v=0.1.6';
+import { CONFIG } from '../config.js?v=0.1.7';
+import { tileAt, isSolid, cellKey } from '../logic/level.js?v=0.1.7';
 
 const T = CONFIG.tile;
 
@@ -118,8 +118,9 @@ export function drawMarkers(ctx, level, activeCheckpoint) {
     ctx.fill();
   }
 
-  // 골: 동굴 입구
+  // 골: 동굴 입구(보스 스테이지에는 없다)
   const g = level.goal;
+  if (!g) return;
   ctx.fillStyle = '#4a4a4a';
   ctx.fillRect(g.x - 3, g.y - 3, g.w + 6, g.h + 3);
   ctx.fillStyle = '#15110d';

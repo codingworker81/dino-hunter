@@ -30,6 +30,10 @@ export const PALETTE = {
   O: '#e09a1a', // 별 그림자
   q: '#8a7d74', // 바위
   Q: '#5e524b', // 바위 그림자
+  t: '#a4532c', // 티라노 몸
+  T: '#6e3519', // 티라노 무늬·그림자
+  u: '#e6b98a', // 티라노 배
+  e: '#ffd23f', // 티라노 눈
 };
 
 // 부품을 겹쳐 한 프레임을 만든다. parts: [rows, x, y] 순서대로 그리며 '.'은 아래를 가리지 않는다.
@@ -293,6 +297,117 @@ export const ROCKS = {
   roll: [compose(14, 14, 7, [[ROCK, 0, 0]]), compose(14, 14, 7, [[ROCK_TURNED, 0, 0]])],
 };
 
+// ---------------- 티라노(보스) ----------------
+const REX_HEAD = [
+  '......kkkkkkkkkkkk',
+  '....kktttttttttttkk',
+  '...kttttTttttttttttk',
+  '..kttttttttteektttttk',
+  '..ktttTtttttkkkttttttk',
+  '.ktttttttttttttttttttk',
+  '.kttttttttttttttttttttk',
+  '.kttTttttttttttttttttk',
+  '.ktttttttkkkkkkkkkkkk',
+  '.kttttttkwkwkwkwkwkk',
+  '.ktttttttttttttttttk',
+  '..kttttuuuuuuuuuukk',
+  '...kkttttttttkkkk',
+  '.....kkkkkkkk',
+];
+const REX_HEAD_OPEN = [
+  '......kkkkkkkkkkkk',
+  '....kktttttttttttkk',
+  '...kttttTttttttttttk',
+  '..kttttttttteektttttk',
+  '..ktttTtttttkkkttttttk',
+  '.kttttttttttttttttttk',
+  '.kttTttttttkkkkkkkkk',
+  '.ktttttttkwwkwkwkwk',
+  '.kttttttkmmmmmmmm',
+  '.kttttttkmmmmmmmmm',
+  '.kttttttkmmmmmmmmmk',
+  '.kttttttkwkwkwkwkwkk',
+  '..kttttuuuuuuuuuuuuk',
+  '...kkkkkkkkkkkkkkkk',
+];
+const REX_BODY = [
+  '.........kkkkkkkkkk',
+  '......kkkttttttttttkkk',
+  '....kktttTttttttTtttttkk',
+  '...kttttttttttttttttttttk',
+  '..kttTttttttttTttttttttttk',
+  '..kttttttttttttttttttttuutk',
+  '.ktttttttTtttttttttttuuuutk',
+  '.ktttttttttttttttttuuuuuuutk',
+  '.kttTtttttttttttttuuuuuuuutk',
+  '.ktttttttttTttttttuuuuuuuuk',
+  '..kttttttttttttttttuuuuuuk',
+  '..kktttttttttttttttttuuuk',
+  '....kkkttttttttttttttkk',
+  '.......kkkkkkkkkkkkkk',
+];
+const REX_TAIL = [
+  'kk',
+  'ktkkk',
+  '.kttTkkkk',
+  '..ktttttTkkkkk',
+  '...kkttttttttTkkkk',
+  '.....kkkkktttttttttk',
+  '..........kkkkkkkkk',
+];
+// 꼬리치기: 꼬리를 낮고 길게 휘두른다
+const REX_TAIL_SWEEP = [
+  '.............kkkkkk',
+  '......kkkkkkkttttttk',
+  'kkkkkkttttTttttttttk',
+  'ktttttttttttttTtkkk',
+  '.kkkkkkkkkkkkkkk',
+];
+const REX_ARM = ['kkk', 'ktkk', '.ktwk', '..kk'];
+const REX_LEGS = {
+  stand: [
+    '.....kttttk.......kttttk',
+    '.....kttTtk.......kttTtk',
+    '....kttttk.......kttttk',
+    '....kttttk.......kttttk',
+    '....kTttk........kTttk',
+    '...kttttk.......kttttk',
+    '..kwwttkk......kwwttkk',
+    '..kkkkkk.......kkkkkk',
+  ],
+  step: [
+    '......kttttk....kttttk',
+    '.....kttTtk.....kttTtk',
+    '....kttttk.......kttttk',
+    '...kttttk.........kttttk',
+    '..kTttk............kTttk',
+    '.kttttk............kttttk',
+    'kwwttkk............kwwttkk',
+    'kkkkkk.............kkkkkk',
+  ],
+};
+
+const RW = 60;
+const RH = 32;
+const RAX = 30;
+function rex({ head = REX_HEAD, legs = REX_LEGS.stand, tail = REX_TAIL, crouch = 0 }) {
+  return compose(RW, RH, RAX, [
+    [tail, tail === REX_TAIL ? 0 : 0, tail === REX_TAIL ? 12 + crouch : 19 + crouch],
+    [REX_BODY, 12, 10 + crouch],
+    [legs, 14, RH - 8],
+    [head, 31, 1 + crouch],
+    [REX_ARM, 36, 19 + crouch],
+  ]);
+}
+
+export const BOSS = {
+  stand: rex({}),
+  step: rex({ legs: REX_LEGS.step }),
+  crouch: rex({ crouch: 2 }), // 돌진 예고
+  roar: rex({ head: REX_HEAD_OPEN }),
+  tail: rex({ tail: REX_TAIL_SWEEP, crouch: 1 }),
+};
+
 // 모든 프레임을 이름과 함께 돌려준다(미리보기·테스트용)
 export function allFrames() {
   const out = [];
@@ -302,6 +417,7 @@ export function allFrames() {
   for (const [k, v] of Object.entries(PTERODACTYL)) add('ptero.' + k, v);
   for (const [k, v] of Object.entries(ITEMS)) add('item.' + k, v);
   for (const [k, v] of Object.entries(ROCKS)) add('rock.' + k, v);
+  for (const [k, v] of Object.entries(BOSS)) add('boss.' + k, v);
   return out;
 }
 

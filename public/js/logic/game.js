@@ -1,9 +1,9 @@
 // 게임 진행: 스테이지, 플레이어, 적, 아이템, 함정, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
 // DOM과 Canvas를 쓰지 않는다.
-import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.6';
-import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.6';
-import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.6';
-import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.6';
+import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.7';
+import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.7';
+import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.7';
+import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.7';
 import {
   touchingSpike,
   touchingLava,
@@ -13,10 +13,11 @@ import {
   createRockSpawner,
   updateRocks,
   resetRocks,
-} from './trap.js?v=0.1.6';
-import { createScore, addScore, killScore } from './score.js?v=0.1.6';
-import { aabbOverlap } from './collision.js?v=0.1.6';
-import { CONFIG } from '../config.js?v=0.1.6';
+} from './trap.js?v=0.1.7';
+import { createScore, addScore, killScore } from './score.js?v=0.1.7';
+import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=0.1.7';
+import { aabbOverlap } from './collision.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.7';
 
 const T = CONFIG.tile;
 const H = CONFIG.health;
@@ -42,7 +43,10 @@ export function createGame(stages, stageIndex = 0) {
     spawners: [],
     particles: [],
     checkpoint: null, // 마지막으로 지난 체크포인트(처음에는 시작 지점)
-    status: 'playing', // 'playing' | 'clear' | 'gameover' | 'allclear'
+    status: 'playing', // 'playing' | 'clear' | 'gameover' | 'allclear' | 'ending'
+    arena: null, // 보스전 공간 { x, w, floorY } (보스 스테이지에만)
+    arenaLocked: false, // 보스전이 시작되어 카메라와 입구가 잠겼는가
+    boss: null,
     hp: H.max,
     lives: CONFIG.lives,
     invuln: 0, // 남은 무적 시간
@@ -82,7 +86,15 @@ function loadStage(g, index) {
   g.enemies = ents.filter((e) => ENEMY_TYPES.includes(e.type)).map((e) => createEnemy(e.type, e));
   g.items = ents.filter((e) => ITEM_TYPES.includes(e.type)).map((e) => createItem(e.type, e));
   g.spawners = ents.filter((e) => e.type === 'rock').map((e) => createRockSpawner(e));
+  const bs = g.level.bossStart;
+  g.arena = bs ? { x: bs.tx * T, w: g.level.pixelW - bs.tx * T, floorY: (bs.ty + 1) * T } : null;
+  resetBoss(g);
   g.epoch++;
+}
+
+function resetBoss(g) {
+  g.arenaLocked = false;
+  g.boss = null;
 }
 
 // 처음(스테이지 1)부터 새로 시작한다
@@ -111,6 +123,7 @@ function respawn(g) {
   g.knockback = 0;
   resetCrumble(g.level);
   for (const s of g.spawners) resetRocks(s);
+  resetBoss(g); // 보스전 중에 목숨을 잃으면 보스도 처음 상태로
   g.epoch++;
 }
 
@@ -183,6 +196,43 @@ function clearStage(g) {
   g.status = 'clear';
 }
 
+// 보스를 쓰러뜨렸을 때: 보스 점수와 남은 시간 보너스를 더하고 엔딩으로
+function finishBoss(g) {
+  addScore(g.score, CONFIG.boss.score);
+  g.timeBonus = Math.ceil(g.time) * CONFIG.timeBonusPerSec;
+  addScore(g.score, g.timeBonus);
+  g.status = 'ending';
+}
+
+function updateBossFight(g, dt) {
+  const p = g.player;
+  const a = g.arena;
+  if (!g.arenaLocked && p.x >= a.x + CONFIG.boss.activateDepth) {
+    g.arenaLocked = true;
+    g.boss = createBoss(a);
+    // 보스전은 1:1: 아레나 안에 있던 일반 적은 사라진다
+    for (const e of g.enemies) if (e.alive && e.x + e.w > a.x) e.alive = false;
+  }
+  if (!g.arenaLocked) return;
+  // 아레나 밖의 적은 경계에서 되돌아간다
+  for (const e of g.enemies) {
+    if (e.alive && e.x + e.w > a.x) {
+      e.x = a.x - e.w;
+      e.dir = -1;
+    }
+  }
+  // 입구가 닫힌다: 아레나 왼쪽으로 나갈 수 없다
+  if (p.x < a.x) {
+    p.x = a.x;
+    if (p.vx < 0) p.vx = 0;
+  }
+  const b = g.boss;
+  for (const ev of updateBoss(b, dt, g.level, p)) {
+    if (ev === 'land' || ev === 'wall') g.shake = F.shakeTime * 2;
+    if (ev === 'dead') finishBoss(g);
+  }
+}
+
 // 클리어 화면에서 다음 스테이지로. 마지막 스테이지였다면 전체 클리어.
 export function nextStage(g) {
   if (g.stageIndex + 1 < g.stages.length) loadStage(g, g.stageIndex + 1);
@@ -196,7 +246,7 @@ export function updateGame(g, input, dt) {
   if (g.status !== 'playing') {
     if (!jumpPressed) return;
     if (g.status === 'clear') nextStage(g);
-    else newGame(g); // 게임오버, 전체 클리어
+    else newGame(g); // 게임오버, 전체 클리어, 엔딩
     return;
   }
 
@@ -224,12 +274,22 @@ export function updateGame(g, input, dt) {
   }
 
   for (const e of g.enemies) updateEnemy(e, level, dt);
+  if (g.arena) {
+    updateBossFight(g, dt);
+    if (g.status !== 'playing') return;
+  }
   for (const s of g.spawners) updateRocks(s, level, dt, p);
 
   // 공격 판정: 히트박스에 닿은 적을 처치한다(바위는 부서지지 않는다)
   const box = attackBox(p);
   if (box) {
     for (const e of g.enemies) if (e.alive && aabbOverlap(box, e)) killEnemy(g, e);
+    const b = g.boss;
+    if (b && aabbOverlap(box, b) && hitBoss(b)) {
+      g.hitstop = F.hitstopFrames;
+      g.shake = F.shakeTime;
+      burst(g, box.x + box.w / 2, box.y + box.h / 2);
+    }
   }
 
   // 아이템
@@ -243,6 +303,12 @@ export function updateGame(g, input, dt) {
   let hitFrom = null;
   for (const e of g.enemies) if (hitFrom === null && e.alive && aabbOverlap(p, e)) hitFrom = e.x + e.w / 2;
   for (const s of g.spawners) for (const r of s.rocks) if (hitFrom === null && aabbOverlap(p, r)) hitFrom = r.x + r.w / 2;
+  const b = g.boss;
+  if (b && hitFrom === null && bossHurts(b)) {
+    if (aabbOverlap(p, b)) hitFrom = b.x + b.w / 2;
+    else if (b.tailBox && aabbOverlap(p, b.tailBox)) hitFrom = b.x + b.w / 2;
+    else for (const r of b.rocks) if (hitFrom === null && aabbOverlap(p, r)) hitFrom = r.x + r.w / 2;
+  }
   if (hitFrom === null) hitFrom = touchingSpike(level, p);
   if (hitFrom !== null) {
     hurtPlayer(g, hitFrom);
@@ -261,7 +327,7 @@ export function updateGame(g, input, dt) {
     }
   }
 
-  if (aabbOverlap(p, level.goal)) clearStage(g);
+  if (level.goal && aabbOverlap(p, level.goal)) clearStage(g);
 }
 
 export function restartGame(g) {

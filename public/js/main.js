@@ -1,16 +1,17 @@
-import { VERSION } from './core/version.js?v=0.1.6';
-import { CONFIG } from './config.js?v=0.1.6';
-import { setupPwa } from './core/pwa.js?v=0.1.6';
-import { createLoop } from './core/loop.js?v=0.1.6';
-import { createInput, isTouchDevice } from './core/input.js?v=0.1.6';
-import { layoutCanvas } from './core/screen.js?v=0.1.6';
-import { createCamera, updateCamera } from './core/camera.js?v=0.1.6';
-import { createGame, updateGame } from './logic/game.js?v=0.1.6';
-import { STAGES } from './levels/index.js?v=0.1.6';
-import { drawBackground } from './render/background.js?v=0.1.6';
-import { drawTiles, drawMarkers } from './render/world.js?v=0.1.6';
-import { drawPlayer, drawHud } from './render/draw.js?v=0.1.6';
-import { drawEnemies, drawParticles, drawItems, drawRocks } from './render/entities.js?v=0.1.6';
+import { VERSION } from './core/version.js?v=0.1.7';
+import { CONFIG } from './config.js?v=0.1.7';
+import { setupPwa } from './core/pwa.js?v=0.1.7';
+import { createLoop } from './core/loop.js?v=0.1.7';
+import { createInput, isTouchDevice } from './core/input.js?v=0.1.7';
+import { layoutCanvas } from './core/screen.js?v=0.1.7';
+import { createCamera, updateCamera } from './core/camera.js?v=0.1.7';
+import { createGame, updateGame } from './logic/game.js?v=0.1.7';
+import { STAGES } from './levels/index.js?v=0.1.7';
+import { drawBackground } from './render/background.js?v=0.1.7';
+import { drawTiles, drawMarkers } from './render/world.js?v=0.1.7';
+import { drawPlayer, drawHud } from './render/draw.js?v=0.1.7';
+import { drawEnemies, drawParticles, drawItems, drawRocks } from './render/entities.js?v=0.1.7';
+import { drawBoss, drawBossBar } from './render/boss.js?v=0.1.7';
 
 document.getElementById('version-label').textContent = 'v' + VERSION;
 setupPwa();
@@ -37,6 +38,8 @@ const input = createInput({
 const stageParam = Number(new URLSearchParams(location.search).get('stage'));
 const startStage = Number.isInteger(stageParam) && stageParam >= 1 && stageParam <= STAGES.length ? stageParam - 1 : 0;
 const game = createGame(STAGES, startStage);
+// 개발·확인용: ?stage= 를 쓸 때만 콘솔에서 게임 상태를 볼 수 있게 한다(window.dinoGame)
+if (startStage > 0 || stageParam === 1) window.dinoGame = game;
 const camera = createCamera();
 let lastEpoch = 0;
 let paused = false;
@@ -49,7 +52,8 @@ function update(dt) {
   // 리스폰(또는 다시 시작)하면 카메라를 바로 옮긴다
   const snap = game.epoch !== lastEpoch;
   lastEpoch = game.epoch;
-  updateCamera(camera, game.player, game.level, snap);
+  // 보스전 중에는 아레나에 카메라를 고정한다
+  updateCamera(camera, game.player, game.level, snap, game.arenaLocked ? game.arena.x : null);
 }
 
 function render() {
@@ -72,12 +76,14 @@ function render() {
   drawItems(ctx, game.items, time);
   drawEnemies(ctx, game.enemies);
   drawRocks(ctx, game.spawners);
+  drawBoss(ctx, game.boss, time);
   // 무적 중에는 깜빡인다(0.1초 간격)
   const blink = game.invuln > 0 && Math.floor(game.invuln * 10) % 2 === 1;
   drawPlayer(ctx, game.player, { blink, hurt: game.knockback > 0, time });
   drawParticles(ctx, game.particles);
   ctx.restore();
 
+  drawBossBar(ctx, game.boss);
   drawHud(ctx, { paused, touch, game });
 }
 

@@ -1,5 +1,5 @@
 // 픽셀 스프라이트를 오프스크린 캔버스로 한 번 구워 두고 그린다. 상태를 바꾸지 않는다.
-import { PALETTE } from './sprite-data.js?v=0.1.6';
+import { PALETTE } from './sprite-data.js?v=0.1.7';
 
 const cache = new Map(); // frame → { right, left }
 
