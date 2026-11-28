@@ -110,14 +110,15 @@ function reachableCells(lv) {
   return seen;
 }
 
-test('스테이지: 시작 지점에서 골, 체크포인트, 모든 아이템까지 갈 수 있다(점프 기준 대략 검사)', () => {
+test('스테이지: 시작 지점에서 골(보스 스테이지는 아레나 입구), 체크포인트, 모든 아이템까지 갈 수 있다(점프 기준 대략 검사)', () => {
   for (const s of STAGES) {
     const lv = parseLevel(s.rows);
     const seen = reachableCells(lv);
     // 대상 칸 바로 아래 0~3칸 안에 도달 가능한 칸이 있으면 닿을 수 있다고 본다
     const canTouch = (tx, ty) => [0, 1, 2, 3].some((d) => seen.has(tx + ',' + (ty + d)));
     const g = lv.goal;
-    assert.ok(canTouch(g.x / T, g.y / T + g.h / T - 1), `${s.name}: 골`);
+    if (g) assert.ok(canTouch(g.x / T, g.y / T + g.h / T - 1), `${s.name}: 골`);
+    else assert.ok(canTouch(lv.bossStart.tx, lv.bossStart.ty), `${s.name}: 보스 아레나 입구`);
     for (const cp of lv.checkpoints) assert.ok(canTouch(cp.tx, cp.ty), `${s.name}: 체크포인트 ${cp.tx}`);
     for (const e of lv.entities.filter((x) => ['meat', 'bone', 'star', 'oneup'].includes(x.type))) {
       assert.ok(canTouch(e.tx, e.ty), `${s.name}: ${e.type} (${e.tx}, ${e.ty})`);
@@ -163,10 +164,16 @@ test('스테이지 전환: 점프로 다음 스테이지, 점수·목숨·체력
   assert.equal(g.player.x, s.x);
 });
 
-test('스테이지 전환: 마지막 스테이지 다음은 전체 클리어, 그다음 점프는 스테이지 1부터 새로 시작', () => {
-  const g = createGame(STAGES, 2);
-  assert.equal(g.theme, 'volcano');
-  assert.equal(g.time, CONFIG.stageTime[2]);
+test('스테이지 3: 골이 없고 보스 아레나(화면 한 폭)로 끝난다', () => {
+  const lv = parseLevel(STAGES[2].rows);
+  assert.equal(lv.goal, null);
+  assert.ok(lv.bossStart);
+  assert.equal(lv.pixelW - lv.bossStart.tx * T, CONFIG.view.w);
+});
+
+test('전체 클리어: 골로 끝나는 마지막 스테이지 다음은 ALL CLEAR, 그다음 점프는 스테이지 1부터', () => {
+  const g = createGame(STAGES.slice(0, 2), 1);
+  assert.equal(g.theme, 'cave');
   finish(g);
   nextStage(g);
   assert.equal(g.status, 'allclear');

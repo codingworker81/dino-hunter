@@ -1,6 +1,6 @@
 // 상태에 맞는 스프라이트 프레임을 고른다. 순수 함수(DOM 없음, 테스트 가능).
-import { CONFIG } from '../config.js?v=0.1.6';
-import { PLAYER, WALKER, PTERODACTYL, ITEMS, ROCKS } from './sprite-data.js?v=0.1.6';
+import { CONFIG } from '../config.js?v=0.1.7';
+import { PLAYER, WALKER, PTERODACTYL, ITEMS, ROCKS, BOSS } from './sprite-data.js?v=0.1.7';
 
 const WALK_STEP_PX = 5; // 이만큼 움직일 때마다 걷기 프레임이 바뀐다
 const BLINK_EVERY = 3; // 눈 깜빡임 주기(초)
@@ -37,4 +37,21 @@ export function itemFrame(item) {
 export function rockFrame(rock) {
   const i = Math.floor(Math.abs(rock.roll) / Math.PI) % ROCKS.roll.length;
   return ROCKS.roll[i];
+}
+// 보스: 상태에 따라 고른다. 돌진 중에는 이동 거리에 따라 걷는 프레임을 번갈아 쓴다.
+export function bossFrame(b) {
+  switch (b.state) {
+    case 'chargeWarn':
+    case 'tailWarn':
+      return BOSS.crouch;
+    case 'charge':
+      return Math.floor(Math.abs(b.x) / 8) % 2 ? BOSS.step : BOSS.stand;
+    case 'tail':
+      return BOSS.tail;
+    case 'roarWarn':
+    case 'roar':
+      return BOSS.roar;
+    default:
+      return BOSS.stand;
+  }
 }

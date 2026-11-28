@@ -1,6 +1,6 @@
 // 플레이어 이동·점프 로직. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.6';
-import { moveAndCollide } from './collision.js?v=0.1.6';
+import { CONFIG } from '../config.js?v=0.1.7';
+import { moveAndCollide } from './collision.js?v=0.1.7';
 
 const P = CONFIG.player;
 

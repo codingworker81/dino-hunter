@@ -1,8 +1,8 @@
 // 플레이어와 화면 고정 요소(HUD, 안내, 상태 화면)를 그린다. 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.6';
-import { drawSprite } from './sprites.js?v=0.1.6';
-import { playerFrame } from './animation.js?v=0.1.6';
-import { PLAYER } from './sprite-data.js?v=0.1.6';
+import { CONFIG } from '../config.js?v=0.1.7';
+import { drawSprite } from './sprites.js?v=0.1.7';
+import { playerFrame } from './animation.js?v=0.1.7';
+import { PLAYER } from './sprite-data.js?v=0.1.7';
 
 // 플레이어: 픽셀 스프라이트 (월드 좌표)
 // opts.blink: true이면 이번 프레임에는 그리지 않는다(무적 깜빡임). opts.hurt: 넉백 중. opts.time: 화면 시계(초)
@@ -79,7 +79,7 @@ export function drawHud(ctx, { paused, touch, game }) {
   shadowText(ctx, `TIME ${t}`, w - (touch ? 56 : 6), 6);
   ctx.textAlign = 'start';
 
-  if (!touch) {
+  if (!touch && !game.arenaLocked) {
     ctx.font = '9px sans-serif';
     ctx.globalAlpha = 0.8;
     shadowText(ctx, '←/→ 이동  Space 점프  Z 공격  P 일시정지', 6, 20);
@@ -98,6 +98,13 @@ export function drawHud(ctx, { paused, touch, game }) {
     centerText(ctx, 'ALL CLEAR!', h / 2 - 36, 28, '#ffd23f');
     centerText(ctx, `SCORE ${game.score.value}`, h / 2 + 4, 14, '#fff');
     centerText(ctx, `${btn}로 처음부터`, h / 2 + 28, 12, '#fff');
+  } else if (game.status === 'ending') {
+    overlay(ctx);
+    centerText(ctx, 'THE END', h / 2 - 52, 30, '#ffd23f');
+    centerText(ctx, '티라노를 물리치고 동굴로 돌아왔다!', h / 2 - 14, 12, '#fff');
+    centerText(ctx, `BOSS +${CONFIG.boss.score}   TIME BONUS +${game.timeBonus}`, h / 2 + 6, 11, '#fff');
+    centerText(ctx, `SCORE ${game.score.value}`, h / 2 + 24, 16, '#fff');
+    centerText(ctx, `${btn}로 처음부터`, h / 2 + 50, 12, '#fff');
   } else if (game.status === 'gameover') {
     overlay(ctx);
     centerText(ctx, 'GAME OVER', h / 2 - 30, 28, '#ff6b5a');

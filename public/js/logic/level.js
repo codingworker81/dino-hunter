@@ -1,5 +1,5 @@
 // 타일맵 파싱과 조회. DOM과 Canvas를 쓰지 않는다. (범례: PRD 5.1)
-import { CONFIG } from '../config.js?v=0.1.6';
+import { CONFIG } from '../config.js?v=0.1.7';
 
 const T = CONFIG.tile;
 
@@ -59,13 +59,16 @@ export function parseLevel(rows) {
   }
 
   if (!level.playerStart) throw new Error("시작 지점 'P'가 없습니다");
-  if (!goalMin) throw new Error("골 'G'가 없습니다");
-  level.goal = {
-    x: goalMin.tx * T,
-    y: goalMin.ty * T,
-    w: (goalMax.tx - goalMin.tx + 1) * T,
-    h: (goalMax.ty - goalMin.ty + 1) * T,
-  };
+  // 보스 스테이지(T가 있음)는 보스를 쓰러뜨리면 끝나므로 골이 없어도 된다
+  if (!goalMin && !level.bossStart) throw new Error("골 'G'가 없습니다");
+  level.goal = goalMin
+    ? {
+        x: goalMin.tx * T,
+        y: goalMin.ty * T,
+        w: (goalMax.tx - goalMin.tx + 1) * T,
+        h: (goalMax.ty - goalMin.ty + 1) * T,
+      }
+    : null;
   level.pixelW = width * T;
   level.pixelH = height * T;
   return level;

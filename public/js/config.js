@@ -8,6 +8,7 @@ export const CONFIG = {
   topbarH: 32, // 상단바 높이(px). 캔버스 크기 계산에서 뺀다
   camera: {
     deadZoneW: 80, // 화면 가운데 이 폭 안에서는 카메라가 움직이지 않는다
+    lockEase: 0.12, // 보스전에서 고정 위치로 옮겨 가는 비율(프레임당)
   },
   player: {
     w: 12,
@@ -54,6 +55,29 @@ export const CONFIG = {
     spikeH: 8, // 가시 판정 높이(타일 아래쪽부터)
     lavaInset: 4, // 용암 판정은 타일 위쪽에서 이만큼 아래부터
     rock: { size: 14, speed: 90, interval: 2.6, range: 300, maxAlive: 2 },
+  },
+  boss: {
+    w: 40,
+    h: 28,
+    hp: 10,
+    phase2At: 0.5, // 체력이 이 비율 이하가 되면 2페이즈
+    speedMul: 1.3, // 2페이즈 속도 배율
+    telegraph: 0.5, // 패턴마다 예고 동작 시간
+    idleTime: 1.1, // 패턴 사이 대기
+    activateDepth: 32, // 아레나 입구에서 이만큼 들어가면 보스전 시작
+    dropFrom: 220, // 등장 시 떨어지기 시작하는 높이(바닥 위 px)
+    chargeSpeed: 200,
+    recoverTime: 0.6, // 돌진이 벽에 부딪힌 뒤 멈춰 있는 시간
+    tailTime: 0.35,
+    tailReach: 36, // 꼬리 판정이 몸 양옆으로 뻗는 거리
+    tailH: 14, // 꼬리 판정 높이(바닥에서)
+    roarTime: 0.6,
+    rockCount: 4,
+    rockSpacing: 72, // 낙석 사이 간격
+    rockSize: 14,
+    hitInvuln: 0.35, // 맞은 뒤 다시 맞지 않는 시간
+    deathTime: 1.6, // 쓰러지는 연출 시간
+    score: 2000,
   },
   enemies: {
     walker: { w: 14, h: 12, speed: 30, score: 100 },
