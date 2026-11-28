@@ -26,11 +26,15 @@ export const CONFIG = {
     jumpBuffer: 0.1,
   },
   attack: {
-    duration: 0.15, // 히트박스 유지 시간
-    cooldown: 0.4, // 공격 시작부터 다음 공격까지
-    reach: 16, // 몸 앞쪽으로 뻗는 히트박스 폭
+    duration: 0.15, // 히트박스 유지 시간(사거리·쿨다운은 weapons에서)
     h: 14, // 히트박스 높이(몸 위쪽 기준)
   },
+  // 무기 단계. 돌도끼(W) 또는 별(*)을 먹으면 한 단계 오르고, 목숨을 잃으면 한 단계 내려간다.
+  weapons: [
+    { name: '나무 몽둥이', reach: 16, cooldown: 0.4, bossDamage: 1 },
+    { name: '돌도끼', reach: 24, cooldown: 0.3, bossDamage: 1 },
+    { name: '불 몽둥이', reach: 28, cooldown: 0.3, bossDamage: 2 },
+  ],
   health: {
     max: 3, // 하트 칸 수
     invuln: 1.5, // 피격 후 무적 시간
@@ -48,6 +52,8 @@ export const CONFIG = {
     bone: 100,
     star: 500,
     oneup: 1,
+    axeMaxScore: 300, // 무기가 이미 최고 단계일 때 돌도끼를 먹으면 받는 점수
+    noticeTime: 1.2, // 무기가 바뀔 때 화면 가운데 알림 시간
   },
   traps: {
     crumbleDelay: 0.5, // 무너지는 바닥: 밟고 이 시간 뒤 떨어진다

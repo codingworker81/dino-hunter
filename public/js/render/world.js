@@ -1,7 +1,7 @@
 // 타일맵(땅, 가시, 무너지는 바닥, 용암)과 지점 표시(체크포인트, 골)를 그린다. 상태를 바꾸지 않는다.
 // 호출 전에 ctx를 카메라만큼 평행이동해 둔다(월드 좌표로 그린다).
-import { CONFIG } from '../config.js?v=0.1.7';
-import { tileAt, isSolid, cellKey } from '../logic/level.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { tileAt, isSolid, cellKey } from '../logic/level.js?v=0.1.8';
 
 const T = CONFIG.tile;
 

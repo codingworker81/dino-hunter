@@ -1,6 +1,6 @@
 // 충돌 판정. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.7';
-import { isSolid } from './level.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { isSolid } from './level.js?v=0.1.8';
 
 const T = CONFIG.tile;
 const EPS = 1e-6;

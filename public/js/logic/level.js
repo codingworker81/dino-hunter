@@ -1,5 +1,5 @@
 // 타일맵 파싱과 조회. DOM과 Canvas를 쓰지 않는다. (범례: PRD 5.1)
-import { CONFIG } from '../config.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
 
 const T = CONFIG.tile;
 
@@ -14,6 +14,7 @@ const ENTITY_TYPES = {
   o: 'bone',
   '*': 'star',
   U: 'oneup',
+  W: 'axe',
 };
 
 export function parseLevel(rows) {

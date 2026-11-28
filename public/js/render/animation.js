@@ -1,6 +1,6 @@
 // 상태에 맞는 스프라이트 프레임을 고른다. 순수 함수(DOM 없음, 테스트 가능).
-import { CONFIG } from '../config.js?v=0.1.7';
-import { PLAYER, WALKER, PTERODACTYL, ITEMS, ROCKS, BOSS } from './sprite-data.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { PLAYER_SETS, WALKER, PTERODACTYL, ITEMS, ROCKS, BOSS } from './sprite-data.js?v=0.1.8';
 
 const WALK_STEP_PX = 5; // 이만큼 움직일 때마다 걷기 프레임이 바뀐다
 const BLINK_EVERY = 3; // 눈 깜빡임 주기(초)
@@ -8,6 +8,8 @@ const BLINK_TIME = 0.12;
 
 // p: 플레이어, opts: { hurt: 넉백 중인가, time: 화면 시계(초) }
 export function playerFrame(p, { hurt = false, time = 0 } = {}) {
+  // 무기 단계에 맞는 몽둥이를 든 프레임 묶음
+  const PLAYER = PLAYER_SETS[Math.max(0, Math.min(PLAYER_SETS.length - 1, p.weapon || 0))];
   if (hurt) return PLAYER.hurt;
   if (p.attackTimer > 0) {
     const k = 1 - p.attackTimer / CONFIG.attack.duration;

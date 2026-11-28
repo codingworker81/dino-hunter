@@ -7,8 +7,8 @@
 //
 // 패턴마다 예고 동작(…Warn)이 telegraph(0.5초)만큼 있다. 2페이즈(체력 50% 이하)에서는
 // 돌진·낙석 속도와 대기 시간이 speedMul(1.3배)만큼 빨라지고, 예고 시간은 그대로다.
-import { CONFIG } from '../config.js?v=0.1.7';
-import { moveAndCollide } from './collision.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { moveAndCollide } from './collision.js?v=0.1.8';
 
 const B = CONFIG.boss;
 export const PATTERNS = ['charge', 'tail', 'roar'];
@@ -162,10 +162,10 @@ export function updateBoss(b, dt, level, player) {
   return events;
 }
 
-// 플레이어의 공격이 맞았을 때. 등장 중·쓰러지는 중·무적 중에는 맞지 않는다.
-export function hitBoss(b) {
+// 플레이어의 공격이 맞았을 때. 등장 중·쓰러지는 중·무적 중에는 맞지 않는다. damage: 무기 피해량
+export function hitBoss(b, damage = 1) {
   if (!b.alive || b.state === 'intro' || b.state === 'dead' || b.invuln > 0) return false;
-  b.hp--;
+  b.hp = Math.max(0, b.hp - damage);
   b.invuln = B.hitInvuln;
   if (b.phase === 1 && b.hp <= B.hp * B.phase2At) b.phase = 2;
   if (b.hp <= 0) {

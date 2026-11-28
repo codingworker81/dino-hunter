@@ -1,6 +1,6 @@
 // 플레이어 이동·점프 로직. DOM과 Canvas를 쓰지 않는다.
-import { CONFIG } from '../config.js?v=0.1.7';
-import { moveAndCollide } from './collision.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { moveAndCollide } from './collision.js?v=0.1.8';
 
 const P = CONFIG.player;
 
@@ -21,6 +21,7 @@ export function createPlayer(x = 0, y = 0) {
     attackHeld: false, // 직전 프레임의 공격 입력
     attackTimer: 0, // 남은 히트박스 유지 시간(0보다 크면 휘두르는 중)
     attackCooldown: 0, // 다음 공격까지 남은 시간
+    weapon: 0, // 무기 단계(CONFIG.weapons 번호)
   };
 }
 
@@ -35,16 +36,22 @@ function updateAttack(p, input, dt) {
   p.attackCooldown = tick(p.attackCooldown);
   if (pressed && p.attackCooldown === 0) {
     p.attackTimer = A.duration;
-    p.attackCooldown = A.cooldown;
+    p.attackCooldown = weaponOf(p).cooldown;
   }
 }
 
-// 휘두르는 중일 때 몸 앞쪽 히트박스, 아니면 null
+export function weaponOf(p) {
+  const W = CONFIG.weapons;
+  return W[Math.max(0, Math.min(W.length - 1, p.weapon || 0))];
+}
+
+// 휘두르는 중일 때 몸 앞쪽 히트박스, 아니면 null. 폭은 무기 사거리
 export function attackBox(p) {
   if (p.attackTimer <= 0) return null;
   const A = CONFIG.attack;
-  const x = p.facing > 0 ? p.x + p.w : p.x - A.reach;
-  return { x, y: p.y + 2, w: A.reach, h: A.h };
+  const reach = weaponOf(p).reach;
+  const x = p.facing > 0 ? p.x + p.w : p.x - reach;
+  return { x, y: p.y + 2, w: reach, h: A.h };
 }
 
 function approach(v, target, delta) {
