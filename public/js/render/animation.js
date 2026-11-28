@@ -1,6 +1,6 @@
 // 상태에 맞는 스프라이트 프레임을 고른다. 순수 함수(DOM 없음, 테스트 가능).
-import { CONFIG } from '../config.js?v=0.1.5';
-import { PLAYER, WALKER, PTERODACTYL } from './sprite-data.js?v=0.1.5';
+import { CONFIG } from '../config.js?v=0.1.6';
+import { PLAYER, WALKER, PTERODACTYL, ITEMS, ROCKS } from './sprite-data.js?v=0.1.6';
 
 const WALK_STEP_PX = 5; // 이만큼 움직일 때마다 걷기 프레임이 바뀐다
 const BLINK_EVERY = 3; // 눈 깜빡임 주기(초)
@@ -27,4 +27,14 @@ export function walkerFrame(e) {
 
 export function pterodactylFrame(e) {
   return PTERODACTYL.fly[Math.sin(e.t * 12) > 0 ? 0 : 1];
+}
+
+export function itemFrame(item) {
+  return ITEMS[item.type];
+}
+
+// 굴러간 각도에 따라 반 바퀴마다 프레임을 바꾼다
+export function rockFrame(rock) {
+  const i = Math.floor(Math.abs(rock.roll) / Math.PI) % ROCKS.roll.length;
+  return ROCKS.roll[i];
 }

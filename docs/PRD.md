@@ -118,7 +118,7 @@ dino-hunter/
 │     ├─ core/           loop, input, camera, audio, storage, version
 │     ├─ logic/          player, enemy, boss, collision, level, game, score, item, trap, screens (DOM 무관)
 │     ├─ render/         draw 함수(background, world, entities=적·파티클, draw=플레이어·HUD, sprites·sprite-data·animation=픽셀 스프라이트, 메뉴 화면)
-│     └─ levels/         stage1~3
+│     └─ levels/         stage1~3, index(스테이지 목록과 테마)
 ├─ tools/                make-icons.js, bump-version.js, preview-sprites.js, png.js 등 개발용 스크립트(배포 제외, 출력은 tools/out/)
 ├─ tests/                Node 헤드리스 테스트
 ├─ .github/workflows/    ci.yml, pages.yml

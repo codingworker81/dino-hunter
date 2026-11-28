@@ -1,8 +1,8 @@
 // 플레이어와 화면 고정 요소(HUD, 안내, 상태 화면)를 그린다. 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.5';
-import { drawSprite } from './sprites.js?v=0.1.5';
-import { playerFrame } from './animation.js?v=0.1.5';
-import { PLAYER } from './sprite-data.js?v=0.1.5';
+import { CONFIG } from '../config.js?v=0.1.6';
+import { drawSprite } from './sprites.js?v=0.1.6';
+import { playerFrame } from './animation.js?v=0.1.6';
+import { PLAYER } from './sprite-data.js?v=0.1.6';
 
 // 플레이어: 픽셀 스프라이트 (월드 좌표)
 // opts.blink: true이면 이번 프레임에는 그리지 않는다(무적 깜빡임). opts.hurt: 넉백 중. opts.time: 화면 시계(초)
@@ -71,6 +71,7 @@ export function drawHud(ctx, { paused, touch, game }) {
 
   ctx.font = '10px sans-serif';
   shadowText(ctx, `LIFE ${game.lives}`, 52, 6);
+  shadowText(ctx, `STAGE ${game.stageIndex + 1}`, 100, 6);
   ctx.textAlign = 'center';
   shadowText(ctx, `SCORE ${String(game.score.value).padStart(6, '0')}`, w / 2, 6);
   ctx.textAlign = 'right';
@@ -79,22 +80,29 @@ export function drawHud(ctx, { paused, touch, game }) {
   ctx.textAlign = 'start';
 
   if (!touch) {
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.font = '9px sans-serif';
-    ctx.fillText('←/→ 이동  Space 점프  Z 공격  P 일시정지', 6, 20);
+    ctx.globalAlpha = 0.8;
+    shadowText(ctx, '←/→ 이동  Space 점프  Z 공격  P 일시정지', 6, 20);
+    ctx.globalAlpha = 1;
   }
 
-  const again = touch ? '점프 버튼으로 다시 시작' : 'Space로 다시 시작';
+  const btn = touch ? '점프 버튼으' : 'Space'; // 뒤에 '로'가 붙는다
   if (game.status === 'clear') {
     overlay(ctx);
-    centerText(ctx, 'STAGE CLEAR', h / 2 - 30, 28, '#ffd23f');
-    centerText(ctx, `SCORE ${game.score.value}`, h / 2 + 6, 14, '#fff');
-    centerText(ctx, again, h / 2 + 28, 12, '#fff');
+    centerText(ctx, 'STAGE CLEAR', h / 2 - 40, 28, '#ffd23f');
+    centerText(ctx, `TIME BONUS +${game.timeBonus}`, h / 2 - 4, 12, '#fff');
+    centerText(ctx, `SCORE ${game.score.value}`, h / 2 + 14, 14, '#fff');
+    centerText(ctx, `${btn}로 다음 스테이지`, h / 2 + 38, 12, '#fff');
+  } else if (game.status === 'allclear') {
+    overlay(ctx);
+    centerText(ctx, 'ALL CLEAR!', h / 2 - 36, 28, '#ffd23f');
+    centerText(ctx, `SCORE ${game.score.value}`, h / 2 + 4, 14, '#fff');
+    centerText(ctx, `${btn}로 처음부터`, h / 2 + 28, 12, '#fff');
   } else if (game.status === 'gameover') {
     overlay(ctx);
     centerText(ctx, 'GAME OVER', h / 2 - 30, 28, '#ff6b5a');
     centerText(ctx, `SCORE ${game.score.value}`, h / 2 + 6, 14, '#fff');
-    centerText(ctx, again, h / 2 + 28, 12, '#fff');
+    centerText(ctx, `${btn}로 다시 시작`, h / 2 + 28, 12, '#fff');
   } else if (paused) {
     overlay(ctx);
     centerText(ctx, 'PAUSED', h / 2 - 10, 20, '#fff');
