@@ -1,8 +1,9 @@
 // 플레이어와 화면 고정 요소(HUD, 안내, 상태 화면)를 그린다. 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.7';
-import { drawSprite } from './sprites.js?v=0.1.7';
-import { playerFrame } from './animation.js?v=0.1.7';
-import { PLAYER } from './sprite-data.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { drawSprite } from './sprites.js?v=0.1.8';
+import { playerFrame } from './animation.js?v=0.1.8';
+import { ITEMS } from './sprite-data.js?v=0.1.8';
+import { weaponOf } from '../logic/player.js?v=0.1.8';
 
 // 플레이어: 픽셀 스프라이트 (월드 좌표)
 // opts.blink: true이면 이번 프레임에는 그리지 않는다(무적 깜빡임). opts.hurt: 넉백 중. opts.time: 화면 시계(초)
@@ -10,22 +11,31 @@ export function drawPlayer(ctx, p, { blink = false, hurt = false, time = 0 } = {
   if (blink) return;
   const frame = playerFrame(p, { hurt, time });
   drawSprite(ctx, frame, p.x + p.w / 2, p.y + p.h, p.facing);
-  if (frame === PLAYER.attackSwing) drawSwingTrail(ctx, p);
+  if (frame.name && frame.name.endsWith('attackSwing')) drawSwingTrail(ctx, p, time);
 }
 
-// 휘두르는 순간 몽둥이 끝에 흰 잔상
-function drawSwingTrail(ctx, p) {
-  const A = CONFIG.attack;
+// 휘두르는 순간 몽둥이 끝의 잔상. 무기가 길수록 크고, 불 몽둥이는 주황 불꽃이 튄다
+function drawSwingTrail(ctx, p, time) {
+  const w = weaponOf(p);
+  const fire = p.weapon >= 2;
   const cx = p.x + p.w / 2;
-  const tip = cx + p.facing * (A.reach + 6);
-  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-  ctx.lineWidth = 1;
+  const cy = p.y + p.h - 6;
+  const r = w.reach + 6;
+  ctx.strokeStyle = fire ? 'rgba(255,150,40,0.85)' : 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = fire ? 2 : 1;
   ctx.beginPath();
-  if (p.facing > 0) ctx.arc(cx, p.y + p.h - 6, A.reach + 6, -Math.PI * 0.45, 0);
-  else ctx.arc(cx, p.y + p.h - 6, A.reach + 6, Math.PI, Math.PI * 1.45);
+  if (p.facing > 0) ctx.arc(cx, cy, r, -Math.PI * 0.45, 0);
+  else ctx.arc(cx, cy, r, Math.PI, Math.PI * 1.45);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.fillRect(Math.round(tip), Math.round(p.y + p.h - 7), 1, 1);
+  if (fire) {
+    const tip = cx + p.facing * r;
+    for (let i = 0; i < 5; i++) {
+      const fx = Math.round(tip - p.facing * i * 3 + Math.sin(time * 40 + i) * 2);
+      const fy = Math.round(cy - 2 - ((time * 60 + i * 5) % 8));
+      ctx.fillStyle = i % 2 ? '#ffd23f' : '#ff7b2a';
+      ctx.fillRect(fx, fy, 2, 2);
+    }
+  }
 }
 function centerText(ctx, text, y, size, color) {
   ctx.fillStyle = color;
@@ -47,6 +57,25 @@ function drawHeart(ctx, x, y, full) {
   ctx.lineTo(x + 11, y + 4);
   ctx.closePath();
   ctx.fill();
+}
+
+// HUD 무기 아이콘(화면 좌표). 1단계는 나무 몽둥이, 2단계 돌도끼, 3단계 불 몽둥이
+function drawWeaponIcon(ctx, level, x, y) {
+  if (level === 1) {
+    drawSprite(ctx, ITEMS.axe, x + 6, y + 13, 1);
+    return;
+  }
+  ctx.fillStyle = '#24160c';
+  ctx.fillRect(x + 4, y + 4, 3, 9);
+  ctx.fillRect(x + 2, y, 7, 6);
+  ctx.fillStyle = '#b07a44';
+  ctx.fillRect(x + 5, y + 5, 1, 7);
+  ctx.fillStyle = level >= 2 ? '#ffd23f' : '#b07a44';
+  ctx.fillRect(x + 3, y + 1, 5, 4);
+  if (level >= 2) {
+    ctx.fillStyle = '#ff7b2a';
+    ctx.fillRect(x + 4, y - 2, 3, 2);
+  }
 }
 
 function shadowText(ctx, text, x, y) {
@@ -72,6 +101,9 @@ export function drawHud(ctx, { paused, touch, game }) {
   ctx.font = '10px sans-serif';
   shadowText(ctx, `LIFE ${game.lives}`, 52, 6);
   shadowText(ctx, `STAGE ${game.stageIndex + 1}`, 100, 6);
+  // 무기: 아이콘과 단계
+  drawWeaponIcon(ctx, game.weapon, 150, 4);
+  shadowText(ctx, `Lv${game.weapon + 1}`, 164, 6);
   ctx.textAlign = 'center';
   shadowText(ctx, `SCORE ${String(game.score.value).padStart(6, '0')}`, w / 2, 6);
   ctx.textAlign = 'right';
@@ -83,6 +115,14 @@ export function drawHud(ctx, { paused, touch, game }) {
     ctx.font = '9px sans-serif';
     ctx.globalAlpha = 0.8;
     shadowText(ctx, '←/→ 이동  Space 점프  Z 공격  P 일시정지', 6, 20);
+    ctx.globalAlpha = 1;
+  }
+
+  // 무기가 바뀌면 화면 가운데 잠깐 알림
+  if (game.notice && game.status === 'playing') {
+    const a = Math.min(1, game.notice.time / 0.3);
+    ctx.globalAlpha = a;
+    centerText(ctx, game.notice.text + '!', h / 2 - 60, 16, '#ffd23f');
     ctx.globalAlpha = 1;
   }
 

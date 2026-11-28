@@ -120,7 +120,7 @@ test('스테이지: 시작 지점에서 골(보스 스테이지는 아레나 입
     if (g) assert.ok(canTouch(g.x / T, g.y / T + g.h / T - 1), `${s.name}: 골`);
     else assert.ok(canTouch(lv.bossStart.tx, lv.bossStart.ty), `${s.name}: 보스 아레나 입구`);
     for (const cp of lv.checkpoints) assert.ok(canTouch(cp.tx, cp.ty), `${s.name}: 체크포인트 ${cp.tx}`);
-    for (const e of lv.entities.filter((x) => ['meat', 'bone', 'star', 'oneup'].includes(x.type))) {
+    for (const e of lv.entities.filter((x) => ['meat', 'bone', 'star', 'oneup', 'axe'].includes(x.type))) {
       assert.ok(canTouch(e.tx, e.ty), `${s.name}: ${e.type} (${e.tx}, ${e.ty})`);
     }
   }

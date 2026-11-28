@@ -1,9 +1,9 @@
 // 게임 진행: 스테이지, 플레이어, 적, 아이템, 함정, 전투, 체력·목숨, 시간, 체크포인트, 클리어.
 // DOM과 Canvas를 쓰지 않는다.
-import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.7';
-import { createPlayer, updatePlayer, attackBox } from './player.js?v=0.1.7';
-import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.7';
-import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.7';
+import { parseLevel, spawnPoint, isFallen } from './level.js?v=0.1.8';
+import { createPlayer, updatePlayer, attackBox, weaponOf } from './player.js?v=0.1.8';
+import { createEnemy, updateEnemy, ENEMY_TYPES } from './enemy.js?v=0.1.8';
+import { createItem, applyItem, ITEM_TYPES } from './item.js?v=0.1.8';
 import {
   touchingSpike,
   touchingLava,
@@ -13,11 +13,11 @@ import {
   createRockSpawner,
   updateRocks,
   resetRocks,
-} from './trap.js?v=0.1.7';
-import { createScore, addScore, killScore } from './score.js?v=0.1.7';
-import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=0.1.7';
-import { aabbOverlap } from './collision.js?v=0.1.7';
-import { CONFIG } from '../config.js?v=0.1.7';
+} from './trap.js?v=0.1.8';
+import { createScore, addScore, killScore } from './score.js?v=0.1.8';
+import { createBoss, updateBoss, hitBoss, bossHurts } from './boss.js?v=0.1.8';
+import { aabbOverlap } from './collision.js?v=0.1.8';
+import { CONFIG } from '../config.js?v=0.1.8';
 
 const T = CONFIG.tile;
 const H = CONFIG.health;
@@ -49,6 +49,8 @@ export function createGame(stages, stageIndex = 0) {
     boss: null,
     hp: H.max,
     lives: CONFIG.lives,
+    weapon: 0, // 무기 단계. 스테이지를 넘어가도 유지된다
+    notice: null, // 화면 가운데 알림 { text, time }
     invuln: 0, // 남은 무적 시간
     knockback: 0, // 남은 넉백 시간(이동 입력 무시)
     time: 0, // 남은 시간
@@ -74,6 +76,7 @@ function loadStage(g, index) {
   const start = spawnPoint(g.level.playerStart, CONFIG.player.w, CONFIG.player.h);
   g.checkpoint = { x: start.x, y: start.y };
   g.player = createPlayer(start.x, start.y);
+  g.player.weapon = g.weapon;
   g.status = 'playing';
   g.invuln = 0;
   g.knockback = 0;
@@ -101,6 +104,8 @@ function resetBoss(g) {
 function newGame(g) {
   g.hp = H.max;
   g.lives = CONFIG.lives;
+  g.weapon = 0;
+  g.notice = null;
   g.score = createScore();
   g.deaths = 0;
   loadStage(g, 0);
@@ -127,10 +132,11 @@ function respawn(g) {
   g.epoch++;
 }
 
-// 목숨 1개를 잃는다. 0이 되면 게임오버.
+// 목숨 1개를 잃는다. 무기도 한 단계 내려간다. 0이 되면 게임오버.
 export function loseLife(g) {
   g.lives--;
   g.deaths++;
+  if (g.weapon > 0) setWeapon(g, g.weapon - 1);
   if (g.lives <= 0) {
     g.lives = 0;
     g.status = 'gameover';
@@ -156,6 +162,12 @@ export function hurtPlayer(g, fromX) {
   g.invuln = H.invuln;
   g.knockback = H.knockbackTime;
   return true;
+}
+
+function setWeapon(g, level) {
+  g.weapon = level;
+  g.player.weapon = level;
+  g.notice = { text: CONFIG.weapons[level].name, time: CONFIG.items.noticeTime };
 }
 
 function burst(g, cx, cy) {
@@ -258,6 +270,10 @@ export function updateGame(g, input, dt) {
     return;
   }
 
+  if (g.notice) {
+    g.notice.time -= dt;
+    if (g.notice.time <= 0) g.notice = null;
+  }
   g.invuln = Math.max(0, g.invuln - dt);
   g.knockback = Math.max(0, g.knockback - dt);
   g.time = Math.max(0, g.time - dt);
@@ -285,7 +301,7 @@ export function updateGame(g, input, dt) {
   if (box) {
     for (const e of g.enemies) if (e.alive && aabbOverlap(box, e)) killEnemy(g, e);
     const b = g.boss;
-    if (b && aabbOverlap(box, b) && hitBoss(b)) {
+    if (b && aabbOverlap(box, b) && hitBoss(b, weaponOf(p).bossDamage)) {
       g.hitstop = F.hitstopFrames;
       g.shake = F.shakeTime;
       burst(g, box.x + box.w / 2, box.y + box.h / 2);
@@ -295,7 +311,9 @@ export function updateGame(g, input, dt) {
   // 아이템
   for (const it of g.items) {
     if (it.taken || !aabbOverlap(p, it)) continue;
+    const before = g.weapon;
     applyItem(g, it, (pts) => addScore(g.score, pts));
+    if (g.weapon !== before) setWeapon(g, g.weapon);
     burst(g, it.x + it.w / 2, it.y + it.h / 2);
   }
 

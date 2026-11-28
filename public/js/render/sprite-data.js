@@ -141,37 +141,64 @@ const CLUB_SWING = [
 ];
 
 const BX = 5; // 몸 시작 열(왼쪽에 몽둥이 자리)
-const PW = 28;
+const PW = 40; // 가장 긴 몽둥이(불 몽둥이)를 휘둘러도 잘리지 않는 폭
 const PH = 24;
 const PAX = BX + 6;
 
+// 무기별 몽둥이: 손잡이는 그대로 두고 머리 부분(isHead) 색만 바꾼다.
+//   0 나무 몽둥이(c/C), 1 돌도끼(q/Q 회색 돌), 2 불 몽둥이(Y/O 불꽃색)
+function recolorHead(rows, isHead, map) {
+  return rows.map((row, y) => [...row].map((ch, x) => (isHead(x, y) && map[ch] ? map[ch] : ch)).join(''));
+}
+const HEAD_COLORS = [null, { c: 'q', C: 'Q' }, { c: 'Y', C: 'O' }];
+// 휘두를 때 손잡이를 늘려 사거리 차이가 보이게 한다(단계별 추가 칸 수)
+const SWING_EXTRA = [0, 6, 9];
+const lengthen = (rows, n) => rows.map((r) => r.slice(0, 4) + r[3].repeat(n) + r.slice(4));
+const CLUB_SETS = HEAD_COLORS.map((m) =>
+  m
+    ? {
+        drag: recolorHead(CLUB_DRAG, (x, y) => y >= 4, m),
+        up: recolorHead(CLUB_UP, (x, y) => y <= 3, m),
+        swing: lengthen(recolorHead(CLUB_SWING, (x) => x >= 9, m), SWING_EXTRA[HEAD_COLORS.indexOf(m)]),
+      }
+    : { drag: CLUB_DRAG, up: CLUB_UP, swing: CLUB_SWING }
+);
+
 // club: 'drag'(평소, 뒷손에 쥐고 끈다) | 'up'(머리 뒤로 들어 올림) | 'swing'(앞으로 휘두름)
-function caveman({ head = HEAD, legs = LEGS.stand, club = 'drag', clubDy = 0, bodyDy = 0 }) {
+function caveman({ head = HEAD, legs = LEGS.stand, club = 'drag', clubDy = 0, bodyDy = 0, weapon = 0 }) {
+  const set = CLUB_SETS[weapon];
   const legRows = legs.length;
   const parts = [];
-  if (club === 'drag') parts.push([CLUB_DRAG, BX - 4, 14 + clubDy + bodyDy]);
-  if (club === 'up') parts.push([CLUB_UP, BX - 4, 2 + clubDy]);
+  if (club === 'drag') parts.push([set.drag, BX - 4, 14 + clubDy + bodyDy]);
+  if (club === 'up') parts.push([set.up, BX - 4, 2 + clubDy]);
   parts.push([head, BX, 0 + bodyDy]);
   parts.push([TORSO, BX, 12 + bodyDy]);
   parts.push([legs, BX, PH - legRows]);
-  if (club === 'swing') parts.push([CLUB_SWING, BX + 11, 13]);
+  if (club === 'swing') parts.push([set.swing, BX + 11, 13]);
   return compose(PW, PH, PAX, parts);
 }
-export const PLAYER = {
-  idle: caveman({}),
-  blink: caveman({ head: HEAD_BLINK }),
-  walk: [
-    caveman({ legs: LEGS.stand }),
-    caveman({ legs: LEGS.stride, clubDy: 1, bodyDy: 1 }),
-    caveman({ legs: LEGS.pass }),
-    caveman({ legs: LEGS.stride, clubDy: 1, bodyDy: 1 }),
-  ],
-  jump: caveman({ legs: LEGS.tuck, clubDy: -2 }),
-  fall: caveman({ legs: LEGS.stand, clubDy: -1 }),
-  hurt: caveman({ head: HEAD_HURT, legs: LEGS.tuck, clubDy: -2 }),
-  attackRaise: caveman({ club: 'up' }),
-  attackSwing: caveman({ club: 'swing', legs: LEGS.stride }),
-};
+function playerSet(weapon) {
+  const c = (o) => caveman({ ...o, weapon });
+  return {
+    idle: c({}),
+    blink: c({ head: HEAD_BLINK }),
+    walk: [
+      c({ legs: LEGS.stand }),
+      c({ legs: LEGS.stride, clubDy: 1, bodyDy: 1 }),
+      c({ legs: LEGS.pass }),
+      c({ legs: LEGS.stride, clubDy: 1, bodyDy: 1 }),
+    ],
+    jump: c({ legs: LEGS.tuck, clubDy: -2 }),
+    fall: c({ legs: LEGS.stand, clubDy: -1 }),
+    hurt: c({ head: HEAD_HURT, legs: LEGS.tuck, clubDy: -2 }),
+    attackRaise: c({ club: 'up' }),
+    attackSwing: c({ club: 'swing', legs: LEGS.stride }),
+  };
+}
+
+// 무기 단계별 원시인 프레임. PLAYER는 1단계(나무 몽둥이)
+export const PLAYER_SETS = [playerSet(0), playerSet(1), playerSet(2)];
+export const PLAYER = PLAYER_SETS[0];
 
 // ---------------- 걷는 공룡 ----------------
 const DINO_BODY = [
@@ -267,11 +294,28 @@ const STAR = [
   'kkk.....kkk',
 ];
 
+const AXE = [
+  '..kkkkk.....',
+  '.kqqqqQk....',
+  'kqqqqqqQk...',
+  'kqqQqqqQk...',
+  'kqqqqqQQkk..',
+  '.kQQQQkcCk..',
+  '..kkkkkcCk..',
+  '......kcCk..',
+  '......kcCk..',
+  '......kcCk..',
+  '......kcCk..',
+  '......kcCk..',
+  '......kkkk..',
+];
+
 export const ITEMS = {
   meat: compose(15, 9, 7, [[MEAT, 0, 0]]),
   bone: compose(12, 5, 6, [[BONE, 0, 0]]),
   star: compose(11, 11, 5, [[STAR, 0, 0]]),
   oneup: compose(14, 12, 7, [[HEAD, 0, 0]]), // 원시인 얼굴 = 목숨 하나
+  axe: compose(12, 13, 6, [[AXE, 0, 0]]), // 돌도끼: 무기 한 단계 업그레이드
 };
 
 // ---------------- 굴러오는 바위 ----------------
@@ -412,7 +456,10 @@ export const BOSS = {
 export function allFrames() {
   const out = [];
   const add = (name, f) => (Array.isArray(f) ? f.forEach((x, i) => out.push([name + i, x])) : out.push([name, f]));
-  for (const [k, v] of Object.entries(PLAYER)) add('player.' + k, v);
+  PLAYER_SETS.forEach((set, w) => {
+    const prefix = ['player.', 'playerAxe.', 'playerFire.'][w];
+    for (const [k, v] of Object.entries(set)) add(prefix + k, v);
+  });
   for (const [k, v] of Object.entries(WALKER)) add('walker.' + k, v);
   for (const [k, v] of Object.entries(PTERODACTYL)) add('ptero.' + k, v);
   for (const [k, v] of Object.entries(ITEMS)) add('item.' + k, v);

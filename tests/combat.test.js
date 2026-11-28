@@ -9,6 +9,7 @@ const dt = CONFIG.step;
 const NONE = { left: false, right: false, jump: false, attack: false };
 const ATK = { ...NONE, attack: true };
 const A = CONFIG.attack;
+const W0 = CONFIG.weapons[0]; // 처음 무기(나무 몽둥이)
 const H = CONFIG.health;
 
 function step(g, input = NONE, frames = 1) {
@@ -74,7 +75,7 @@ test('공격 쿨다운: 0.4초 안에는 다시 공격할 수 없다', () => {
     updatePlayer(p, ATK, dt, level);
     return attackBox(p);
   };
-  assert.equal(tapAt(Math.floor(A.cooldown / dt) - 6), null, '쿨다운 중');
+  assert.equal(tapAt(Math.floor(W0.cooldown / dt) - 6), null, '쿨다운 중');
   updatePlayer(p, NONE, dt, level);
   for (let i = 0; i < 10; i++) updatePlayer(p, NONE, dt, level);
   updatePlayer(p, ATK, dt, level);
@@ -113,7 +114,7 @@ test('공격 판정: 등 뒤의 적이나 사거리 밖의 적은 맞지 않는�
   step(g, ATK);
   assert.equal(e.alive, true);
   const g2 = createGame(ARENA);
-  const e2 = faceEnemy(g2, A.reach + 20, 1);
+  const e2 = faceEnemy(g2, W0.reach + 20, 1);
   step(g2, ATK);
   assert.equal(e2.alive, true);
 });

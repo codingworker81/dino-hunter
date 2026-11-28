@@ -1,8 +1,8 @@
 // 보스(티라노)와 보스 패턴 효과를 그린다(월드 좌표). 상태를 바꾸지 않는다.
-import { CONFIG } from '../config.js?v=0.1.7';
-import { drawSprite } from './sprites.js?v=0.1.7';
-import { bossFrame } from './animation.js?v=0.1.7';
-import { ROCKS } from './sprite-data.js?v=0.1.7';
+import { CONFIG } from '../config.js?v=0.1.8';
+import { drawSprite } from './sprites.js?v=0.1.8';
+import { bossFrame } from './animation.js?v=0.1.8';
+import { ROCKS } from './sprite-data.js?v=0.1.8';
 
 const B = CONFIG.boss;
 
